@@ -137,14 +137,33 @@
   <!-- ==================== TOAST NOTIFICATION ==================== -->
   <div id="toastContainer" class="no-print fixed bottom-4 right-4 z-[80] flex flex-col gap-2 max-w-sm pointer-events-none"></div>
 
+  <!-- ==================== ADMIN PREVIEW PUBLIC BANNER ==================== -->
+  <div id="adminPreviewBanner" class="no-print hidden bg-gradient-to-r from-amber-500 via-amber-600 to-orange-500 text-white px-4 py-2 text-xs font-bold shadow-sm">
+    <div class="mx-auto max-w-[1480px] flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <i data-lucide="eye" class="h-4 w-4 shrink-0"></i>
+        <span>Anda sedang melihat <b>Preview Tampilan Umum (Publik)</b>. Tombol edit &amp; upload disembunyikan sementara.</span>
+      </div>
+      <button type="button" onclick="toggleAdminPreviewPublic(false)" class="inline-flex items-center gap-1 rounded-lg bg-white text-amber-800 px-3 py-1 text-xs font-extrabold hover:bg-amber-50 shadow-xs cursor-pointer">
+        <i data-lucide="arrow-left" class="h-3.5 w-3.5"></i> Kembali ke Mode Admin
+      </button>
+    </div>
+  </div>
+
   <!-- ==================== TOP NAVIGATION BAR ==================== -->
   <header class="no-print sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/90 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md">
     <div class="mx-auto max-w-[1480px] px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
       <!-- Brand & Sync Status -->
       <div class="flex items-center gap-3 min-w-0">
-        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-sky-500 text-white shadow-sm">
+        <button
+          type="button"
+          id="appLogoBtn"
+          onclick="handleLogoSecretClick()"
+          class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-sky-500 text-white shadow-sm cursor-pointer select-none"
+          title="DPSMTBU-PRO"
+        >
           <i data-lucide="clipboard-check" class="h-5 w-5"></i>
-        </div>
+        </button>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="truncate text-sm sm:text-base font-extrabold tracking-tight text-slate-900 dark:text-white">
@@ -200,9 +219,24 @@
           <span>Upload PDF / Excel</span>
         </button>
 
-        <button type="button" onclick="openRoleModal()" id="roleBadgeBtn" class="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 dark:border-indigo-500/40 bg-indigo-50 dark:bg-indigo-500/15 px-2.5 py-1.5 text-xs font-bold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-500/25 cursor-pointer" title="Ganti Mode Akses (Admin / Umum)">
+        <button type="button" onclick="openSharePublicModal()" id="sharePublicBtn" class="admin-only inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-500/15 px-2.5 py-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 cursor-pointer" title="Bagikan Link Tampilan Umum">
+          <i data-lucide="share-2" class="h-3.5 w-3.5"></i>
+          <span class="hidden sm:inline">Share Umum</span>
+        </button>
+
+        <button type="button" onclick="openAdminAccountModal()" id="adminAccountBtn" class="admin-only inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 dark:border-indigo-500/40 bg-indigo-50 dark:bg-indigo-500/15 px-2.5 py-1.5 text-xs font-bold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-500/25 cursor-pointer" title="Pengaturan Akun Admin">
           <i data-lucide="shield-check" class="h-3.5 w-3.5"></i>
-          <span id="roleBadgeLabel">Admin</span>
+          <span id="adminUsernameBadge" class="hidden md:inline">Admin Aktif</span>
+        </button>
+
+        <button type="button" onclick="logoutAdmin()" id="logoutAdminBtn" class="admin-only inline-flex items-center gap-1 rounded-xl border border-rose-200 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/15 px-2.5 py-1.5 text-xs font-bold text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-500/25 cursor-pointer" title="Keluar dari Mode Admin">
+          <i data-lucide="log-out" class="h-3.5 w-3.5"></i>
+          <span class="hidden lg:inline">Logout</span>
+        </button>
+
+        <button type="button" onclick="openAdminLoginModal()" id="loginAdminBtn" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-indigo-300 hover:text-indigo-600 dark:hover:text-indigo-400 cursor-pointer" title="Masuk sebagai Admin">
+          <i data-lucide="lock" class="h-3.5 w-3.5"></i>
+          <span>Login Admin</span>
         </button>
 
         <button type="button" onclick="toggleDarkMode()" id="darkModeBtn" class="flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-amber-300 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer" title="Ganti Tema Terang / Gelap">
@@ -511,516 +545,130 @@
   </main>
 
   <!-- ========================================================================= -->
-  <!-- MODAL 1: UPLOAD PDF DPS / EXCEL / PASTE CEPAT                             -->
+  <!-- MODAL 10A: LOGIN USER ADMIN                                               -->
   <!-- ========================================================================= -->
-  <div id="uploadModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 modal-backdrop p-3 sm:p-4">
-    <div class="w-full max-w-4xl max-h-[92vh] flex flex-col rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
-      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 px-5 py-3.5">
-        <div>
-          <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Import Data DPS (PDF / Excel / Paste Cepat)</h3>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400">Otomatis memisahkan Plant 1 (MTBU 1) &amp; Plant 2 (MTBU 2) beserta Reservasi PS &amp; Backlog (BCS).</p>
-        </div>
-        <button type="button" onclick="closeModal('uploadModal')" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-700 hover:text-slate-700 dark:hover:text-white cursor-pointer">
-          <i data-lucide="x" class="h-5 w-5"></i>
-        </button>
-      </div>
-
-      <div class="flex border-b border-slate-200 dark:border-slate-800 px-5 pt-2 gap-4 text-xs font-bold">
-        <button type="button" onclick="switchUploadTab('pdf')" data-upload-tab="pdf" class="upload-tab-btn pb-2.5 border-b-2 cursor-pointer">1. Upload PDF DPS</button>
-        <button type="button" onclick="switchUploadTab('excel')" data-upload-tab="excel" class="upload-tab-btn pb-2.5 border-b-2 cursor-pointer">2. Upload Excel (.xlsx)</button>
-        <button type="button" onclick="switchUploadTab('paste')" data-upload-tab="paste" class="upload-tab-btn pb-2.5 border-b-2 cursor-pointer">3. Paste Cepat (SSE / Excel)</button>
-      </div>
-
-      <div class="flex-1 overflow-y-auto p-5 space-y-4 text-xs">
-        <!-- Tab PDF -->
-        <div id="uploadTabPdf" class="space-y-3">
-          <div id="modalDropzone" onclick="document.getElementById('pdfFileInput').click()" class="rounded-2xl border-2 border-dashed border-indigo-300 dark:border-indigo-500/40 bg-indigo-50/40 dark:bg-indigo-950/20 p-6 text-center cursor-pointer hover:bg-indigo-50/80 transition-colors">
-            <i data-lucide="file-text" class="h-8 w-8 mx-auto text-indigo-500 mb-2"></i>
-            <p class="font-bold text-slate-800 dark:text-slate-100">Klik untuk pilih file PDF DPS atau tarik file ke sini</p>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Membaca seluruh halaman PDF untuk mengekstrak Kode Unit, PS Type, Start Time, Cluster, Reservasi PS &amp; Backlog.</p>
-            <input type="file" id="pdfFileInput" accept=".pdf" class="hidden" onchange="handlePdfFileSelect(this.files[0])" />
-          </div>
-          <div id="pdfParseStatus" class="hidden rounded-xl border border-indigo-200 dark:border-indigo-500/30 bg-indigo-50/60 dark:bg-indigo-950/30 px-3.5 py-2 text-xs font-semibold text-indigo-700 dark:text-indigo-300"></div>
-        </div>
-
-        <!-- Tab Excel -->
-        <div id="uploadTabExcel" class="hidden space-y-3">
-          <div id="excelDropzone" onclick="document.getElementById('excelFileInput').click()" class="rounded-2xl border-2 border-dashed border-emerald-300 dark:border-emerald-500/40 bg-emerald-50/40 dark:bg-emerald-950/20 p-6 text-center cursor-pointer hover:bg-emerald-50/80 transition-colors">
-            <i data-lucide="file-spreadsheet" class="h-8 w-8 mx-auto text-emerald-500 mb-2"></i>
-            <p class="font-bold text-slate-800 dark:text-slate-100">Klik untuk pilih file Excel (.xlsx / .xls) format APL MTBU</p>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Otomatis membaca Plant 1, Plant 2, status ADA / SPB OK / PARTS SM / SUDAH SUPPLY / Belum Cek, serta catatan item kosong.</p>
-            <input type="file" id="excelFileInput" accept=".xlsx,.xls" class="hidden" onchange="handleExcelFileSelect(this.files[0])" />
-          </div>
-          <div id="excelParseStatus" class="hidden rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50/60 dark:bg-emerald-950/30 px-3.5 py-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300"></div>
-        </div>
-
-        <!-- Tab Paste -->
-        <div id="uploadTabPaste" class="hidden space-y-2.5">
-          <p class="text-[11px] text-slate-600 dark:text-slate-300">Tempel langsung dari Excel atau teks (format per baris: <code>KodeUnit [Tab] PS [Tab] Time [Tab] NoRsvPS [Tab] NoRsvBCS...</code>):</p>
-          <textarea id="pasteRawInput" rows="5" placeholder="Contoh:&#10;WP1301&#9;250&#9;-&#9;1940569&#10;LO102&#9;750&#9;-&#9;1942279&#9;1944392 1944393" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-3 font-mono text-xs text-slate-900 dark:text-white focus:border-indigo-400 focus:outline-none"></textarea>
-          <button type="button" onclick="parsePastedText()" class="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 dark:bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-slate-800 cursor-pointer">
-            <i data-lucide="wand-2" class="h-3.5 w-3.5"></i> Proses Teks Paste
-          </button>
-        </div>
-
-        <!-- Preview Hasil Ekstraksi -->
-        <div id="importPreviewSection" class="hidden space-y-3 pt-2 border-t border-slate-200 dark:border-slate-800">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h4 class="text-xs font-extrabold text-slate-900 dark:text-white">Preview Data Terdeteksi (<span id="importDraftCount">0</span> Unit)</h4>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">Anda dapat mengoreksi langsung sebelum menyimpan ke tanggal tujuan.</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <div class="flex items-center gap-1.5">
-                <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Plan Date:</label>
-                <input type="date" id="importTargetDate" class="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 text-xs font-bold text-slate-900 dark:text-white" />
-              </div>
-              <select id="importModeSelect" class="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1 text-xs font-bold text-slate-800 dark:text-slate-100">
-                <option value="merge">Gabungkan (Pertahankan Validasi Lama)</option>
-                <option value="replace">Ganti Seluruh Unit Tanggal Ini</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="overflow-x-auto max-h-64 rounded-xl border border-slate-200 dark:border-slate-700">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead class="sticky top-0 bg-slate-100 dark:bg-slate-800 text-[10px] font-bold uppercase text-slate-600 dark:text-slate-300">
-                <tr>
-                  <th class="px-2 py-1.5">Plant</th>
-                  <th class="px-2 py-1.5">Kode Unit</th>
-                  <th class="px-2 py-1.5">PS</th>
-                  <th class="px-2 py-1.5">Time</th>
-                  <th class="px-2 py-1.5">Cluster</th>
-                  <th class="px-2 py-1.5">Rsv PS</th>
-                  <th class="px-2 py-1.5">Rsv BCS (Pisah Spasi)</th>
-                  <th class="px-2 py-1.5 text-center">Hapus</th>
-                </tr>
-              </thead>
-              <tbody id="importPreviewBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <div class="flex items-center justify-end gap-2 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 px-5 py-3">
-        <button type="button" onclick="closeModal('uploadModal')" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">Batal</button>
-        <button type="button" id="confirmImportBtn" onclick="confirmImportDraft()" disabled class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 disabled:opacity-40 cursor-pointer">Simpan ke Jadwal</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ========================================================================= -->
-  <!-- MODAL 2: QUICK BULK ADD RESERVASI (+PS / +BCS / +TAMBAHAN)                -->
-  <!-- ========================================================================= -->
-  <div id="quickAddRsvModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 modal-backdrop p-4">
-    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
-      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 bg-indigo-50/70 dark:bg-indigo-950/40 px-5 py-3.5">
-        <div>
-          <h3 id="qaTitle" class="text-sm font-bold text-slate-900 dark:text-white">Tambah Reservasi</h3>
-          <p id="qaSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400">Unit: -</p>
-        </div>
-        <button type="button" onclick="closeModal('quickAddRsvModal')" class="rounded-lg p-1 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"><i data-lucide="x" class="h-4 w-4"></i></button>
-      </div>
-      <div class="p-5 space-y-3.5">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">Nomor Reservasi (bisa banyak sekaligus, pisah spasi/enter/koma)</label>
-          <textarea id="qaNumbers" rows="3" placeholder="Contoh: 1853196 1853326 1901792" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-2.5 font-mono text-xs font-bold text-slate-900 dark:text-white focus:border-indigo-400 focus:outline-none"></textarea>
-          <div id="qaParsedPreview" class="hidden mt-1 text-[11px] font-bold text-indigo-600 dark:text-indigo-400"></div>
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">Status Awal</label>
-          <div class="flex flex-wrap gap-1.5">
-            <button type="button" onclick="selectQuickAddStatus('ADA', true)" data-qa-st="ADA_SPB" class="qa-status-btn rounded-lg border px-2.5 py-1.5 text-[11px] font-bold cursor-pointer">ADA [SPB OK]</button>
-            <button type="button" onclick="selectQuickAddStatus('ADA', false)" data-qa-st="ADA" class="qa-status-btn rounded-lg border px-2.5 py-1.5 text-[11px] font-bold cursor-pointer">ADA</button>
-            <button type="button" onclick="selectQuickAddStatus('SUDAH SUPPLY', true)" data-qa-st="SUPPLY" class="qa-status-btn rounded-lg border px-2.5 py-1.5 text-[11px] font-bold cursor-pointer">SUDAH SUPPLY</button>
-            <button type="button" onclick="selectQuickAddStatus('PARTS SM', false)" data-qa-st="PARTS SM" class="qa-status-btn rounded-lg border px-2.5 py-1.5 text-[11px] font-bold cursor-pointer">PARTS SM</button>
-            <button type="button" onclick="selectQuickAddStatus('BP', false)" data-qa-st="BP" class="qa-status-btn rounded-lg border px-2.5 py-1.5 text-[11px] font-bold cursor-pointer">Belum Cek</button>
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">PIC Supply (Opsional)</label>
-            <input type="text" id="qaPic" placeholder="Hadriansyah 26/11" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs text-slate-900 dark:text-white" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">Catatan Item Kosong</label>
-            <input type="text" id="qaNote" placeholder="ITEM 6 GASKET KOSONG" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs text-slate-900 dark:text-white" />
-          </div>
-        </div>
-      </div>
-      <div class="flex justify-end gap-2 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 px-5 py-3">
-        <button type="button" onclick="closeModal('quickAddRsvModal')" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">Batal</button>
-        <button type="button" onclick="saveQuickAddRsv()" class="rounded-xl bg-indigo-600 px-4 py-1.5 text-xs font-bold text-white hover:bg-indigo-700 cursor-pointer">Simpan (Enter)</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ========================================================================= -->
-  <!-- MODAL 3: EDIT STATUS & CATATAN RESERVASI (ADMIN)                          -->
-  <!-- ========================================================================= -->
-  <div id="quickEditRsvModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 modal-backdrop p-3 sm:p-4">
-    <div class="w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
-      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 px-5 py-3.5">
-        <div>
-          <h3 id="qeTitle" class="text-sm font-bold text-slate-900 dark:text-white">Edit Reservasi</h3>
-          <p id="qeSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400">Unit: -</p>
-        </div>
-        <button type="button" onclick="closeModal('quickEditRsvModal')" class="rounded-lg p-1 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"><i data-lucide="x" class="h-4 w-4"></i></button>
-      </div>
-
-      <div class="flex border-b border-slate-200 dark:border-slate-800 px-5 pt-2 gap-4 text-xs font-bold">
-        <button type="button" onclick="switchQeTab('status')" data-qe-tab="status" class="qe-tab-btn pb-2.5 border-b-2 cursor-pointer">1. Status &amp; Validasi</button>
-        <button type="button" onclick="switchQeTab('items')" data-qe-tab="items" class="qe-tab-btn pb-2.5 border-b-2 cursor-pointer">2. Catatan Item Manual (<span id="qeItemCountBadge">0</span>)</button>
-      </div>
-
-      <div class="flex-1 overflow-y-auto p-5 space-y-3.5 text-xs">
-        <div id="qeTabStatus" class="space-y-3.5">
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1">Nomor Reservasi</label>
-              <input type="text" id="qeNo" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 font-mono text-xs font-bold text-slate-900 dark:text-white" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1">Status</label>
-              <select id="qeStatus" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-bold text-slate-900 dark:text-white">
-                <option value="ADA">ADA</option>
-                <option value="SUDAH SUPPLY">SUDAH SUPPLY</option>
-                <option value="PARTS SM">PARTS SM</option>
-                <option value="BP">Belum Cek</option>
-              </select>
-            </div>
-          </div>
-          <label class="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" id="qeSpbOk" class="h-4 w-4 rounded border-slate-300 text-indigo-600" />
-            <span class="font-bold text-slate-700 dark:text-slate-200">Tandai SPB OK ([spb ok])</span>
-          </label>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1">PIC &amp; Tanggal Supply</label>
-              <input type="text" id="qePic" placeholder="Hadriansyah 26/11/2026" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs text-slate-900 dark:text-white" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1">Catatan Item Kosong / Shortage</label>
-              <input type="text" id="qeNote" placeholder="ITEM 7 & 10 KOSONG" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs text-slate-900 dark:text-white" />
-            </div>
-          </div>
-          <div>
-            <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1">Link Dokumen Eksternal (Opsional)</label>
-            <input type="url" id="qeDocUrl" placeholder="https://drive.google.com/..." class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs text-slate-900 dark:text-white" />
-          </div>
-        </div>
-
-        <div id="qeTabItems" class="hidden space-y-3">
-          <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 p-3 space-y-2">
-            <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-200">Paste Cepat dari SAP / Excel (Item | PartNo | Deskripsi | Qty | UoM)</label>
-            <textarea id="qeItemsPaste" rows="2" placeholder="10&#9;6215-51-5490&#9;GASKET&#9;1&#9;EA" class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-2 font-mono text-[11px] text-slate-900 dark:text-white"></textarea>
-            <div class="flex gap-2">
-              <button type="button" onclick="parseQeItemsPaste()" class="rounded-lg bg-indigo-600 px-3 py-1 text-[11px] font-bold text-white hover:bg-indigo-700 cursor-pointer">Tambahkan dari Paste</button>
-              <button type="button" onclick="addEmptyQeItem()" class="rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-3 py-1 text-[11px] font-bold text-slate-700 dark:text-slate-200 cursor-pointer">+ Baris Manual</button>
-            </div>
-          </div>
-          <div id="qeItemsList" class="space-y-2"></div>
-        </div>
-      </div>
-
-      <div class="flex items-center justify-between border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 px-5 py-3">
-        <button type="button" onclick="deleteQuickEditRsv()" class="inline-flex items-center gap-1 rounded-xl border border-rose-200 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-950/40 px-3 py-1.5 text-xs font-bold text-rose-700 dark:text-rose-300 hover:bg-rose-100 cursor-pointer">
-          <i data-lucide="trash-2" class="h-3.5 w-3.5"></i> Hapus Rsv
-        </button>
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="closeModal('quickEditRsvModal')" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">Batal</button>
-          <button type="button" onclick="saveQuickEditRsv()" class="rounded-xl bg-indigo-600 px-4 py-1.5 text-xs font-bold text-white hover:bg-indigo-700 cursor-pointer">Simpan Perubahan</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ========================================================================= -->
-  <!-- MODAL 12: VIEW ISI DETAIL RESERVASI (ADMIN & UMUM — LIVE GOOGLE SHEET RSV) -->
-  <!-- ========================================================================= -->
-  <div id="rsvDetailViewModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 modal-backdrop p-3 sm:p-4">
-    <div class="w-full max-w-4xl max-h-[90vh] flex flex-col rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
-      <div class="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 bg-gradient-to-r from-indigo-50/80 via-white to-sky-50/60 dark:from-indigo-950/50 dark:via-slate-900 dark:to-slate-900 px-5 py-3.5">
-        <div class="min-w-0">
-          <div class="flex flex-wrap items-center gap-1.5">
-            <span id="rdvCategoryBadge" class="rounded-md bg-indigo-600 px-2 py-0.5 text-[10px] font-bold uppercase text-white">PS RSV</span>
-            <span id="rdvStatusBadge" class="rounded-md bg-cyan-600 px-2 py-0.5 text-[10px] font-bold uppercase text-white">ADA</span>
-            <span id="rdvDateBadge" class="rounded-md bg-slate-200/80 dark:bg-slate-800 px-2 py-0.5 text-[10px] font-bold text-slate-700 dark:text-slate-300">-</span>
-            <span id="rdvSheetSourceBadge" class="inline-flex items-center gap-1 rounded-md bg-emerald-100 dark:bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
-              <i data-lucide="sheet" class="h-3 w-3"></i> Sheet RSV Live
-            </span>
-          </div>
-          <h3 class="mt-1 text-base font-extrabold text-slate-900 dark:text-white">Detail Isi Reservasi <span id="rdvRsvNo" class="font-mono text-indigo-600 dark:text-indigo-400">-</span></h3>
-          <p id="rdvUnitInfo" class="text-xs text-slate-500 dark:text-slate-400">Unit: -</p>
-        </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" onclick="refreshRsvDetailFromSheet()" id="rdvRefreshSheetBtn" class="inline-flex items-center gap-1 rounded-lg border border-emerald-200 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-500/15 px-2.5 py-1.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 cursor-pointer" title="Ambil ulang data terbaru dari Google Sheet RSV">
-            <i data-lucide="refresh-cw" class="h-3.5 w-3.5"></i> <span class="hidden sm:inline">Refresh Sheet</span>
-          </button>
-          <button type="button" onclick="closeModal('rsvDetailViewModal')" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-700 hover:text-slate-700 dark:hover:text-white cursor-pointer">
-            <i data-lucide="x" class="h-5 w-5"></i>
-          </button>
-        </div>
-      </div>
-
-      <div class="flex-1 overflow-y-auto p-5 space-y-4">
-        <div id="rdvAdminQuickBar" class="hidden flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200/80 dark:border-indigo-500/30 bg-indigo-50/50 dark:bg-indigo-950/30 px-3.5 py-2.5">
-          <span class="text-[11px] font-bold text-indigo-800 dark:text-indigo-300">Validasi Cepat (Admin):</span>
-          <div class="flex flex-wrap items-center gap-1.5">
-            <button type="button" onclick="quickUpdateRsvStatusFromDetail('ADA', false)" class="rounded-lg border border-cyan-300 dark:border-cyan-600 bg-cyan-50 dark:bg-cyan-950 px-2.5 py-1 text-[11px] font-bold text-cyan-800 dark:text-cyan-200 hover:bg-cyan-100 cursor-pointer">ADA</button>
-            <button type="button" onclick="quickUpdateRsvStatusFromDetail('ADA', true)" class="rounded-lg border border-blue-300 dark:border-blue-600 bg-blue-50 dark:bg-blue-950 px-2.5 py-1 text-[11px] font-bold text-blue-800 dark:text-blue-200 hover:bg-blue-100 cursor-pointer">ADA [SPB OK]</button>
-            <button type="button" onclick="quickUpdateRsvStatusFromDetail('SUDAH SUPPLY', true)" class="rounded-lg border border-emerald-300 dark:border-emerald-600 bg-emerald-50 dark:bg-emerald-950 px-2.5 py-1 text-[11px] font-bold text-emerald-800 dark:text-emerald-200 hover:bg-emerald-100 cursor-pointer">SUDAH SUPPLY</button>
-            <button type="button" onclick="quickUpdateRsvStatusFromDetail('PARTS SM', false)" class="rounded-lg border border-purple-300 dark:border-purple-600 bg-purple-50 dark:bg-purple-950 px-2.5 py-1 text-[11px] font-bold text-purple-800 dark:text-purple-200 hover:bg-purple-100 cursor-pointer">PARTS SM</button>
-            <button type="button" onclick="quickUpdateRsvStatusFromDetail('BP', false)" class="rounded-lg border border-rose-300 dark:border-rose-600 bg-rose-50 dark:bg-rose-950 px-2.5 py-1 text-[11px] font-bold text-rose-800 dark:text-rose-200 hover:bg-rose-100 cursor-pointer">Belum Cek</button>
-          </div>
-        </div>
-
-        <div id="rdvMetaBox" class="hidden flex-wrap items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/60 p-3 text-xs"></div>
-        <div id="rdvSheetContainer" class="space-y-2"></div>
-        <div id="rdvItemsContainer" class="space-y-2"></div>
-      </div>
-
-      <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 px-5 py-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" id="rdvCopyBtn" onclick="copyRsvDetailItems()" class="inline-flex items-center gap-1 rounded-xl border border-emerald-200 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-500/15 px-3 py-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 cursor-pointer">
-            <i data-lucide="copy" class="h-3.5 w-3.5"></i> Salin Isi
-          </button>
-          <a id="rdvOpenSheetBtn" href="https://docs.google.com/spreadsheets/d/1f9ZarZDeOt8wdzH9r8QxZT1BTu-V9QiwpiuiN9Vn4r4/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50">
-            <i data-lucide="external-link" class="h-3.5 w-3.5 text-emerald-600"></i> Buka Sheet RSV
-          </a>
-          <a id="rdvDocLinkBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1 rounded-xl border border-sky-200 dark:border-sky-500/40 bg-sky-50 dark:bg-sky-500/15 px-3 py-1.5 text-xs font-bold text-sky-700 dark:text-sky-300 hover:bg-sky-100">
-            <i data-lucide="file-text" class="h-3.5 w-3.5"></i> Buka Dokumen
-          </a>
-        </div>
-        <div class="flex items-center gap-2">
-          <button type="button" id="rdvEditBtn" onclick="switchFromViewToEdit()" class="hidden inline-flex items-center gap-1 rounded-xl bg-indigo-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-indigo-700 cursor-pointer">
-            <i data-lucide="pencil" class="h-3.5 w-3.5"></i> Edit Status / Catatan
-          </button>
-          <button type="button" onclick="closeModal('rsvDetailViewModal')" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">Tutup</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ========================================================================= -->
-  <!-- MODAL 4: EDIT / TAMBAH DATA FIX UNIT                                      -->
-  <!-- ========================================================================= -->
-  <div id="unitModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 modal-backdrop p-4">
-    <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
-      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 px-5 py-3.5">
-        <h3 id="unitModalTitle" class="text-base font-bold text-slate-900 dark:text-white">Tambah Unit Baru</h3>
-        <button type="button" onclick="closeModal('unitModal')" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-700 hover:text-slate-700 dark:hover:text-white cursor-pointer">
-          <i data-lucide="x" class="h-5 w-5"></i>
-        </button>
-      </div>
-      <div class="p-5 space-y-3.5">
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">Kode Unit *</label>
-            <input type="text" id="umCodeUnit" placeholder="EX1818 / DT5097" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-bold uppercase text-slate-900 dark:text-white focus:border-indigo-400 focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">Plant *</label>
-            <select id="umPlant" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-900 dark:text-white focus:border-indigo-400 focus:outline-none">
-              <option value="PLANT 1">PLANT 1 (MTBU 1 — Track &amp; SSE)</option>
-              <option value="PLANT 2">PLANT 2 (MTBU 2 — Wheel)</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">PS Type</label>
-            <input type="text" id="umPsType" placeholder="250 / 500 / 750 / 2000 / BAP" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-900 dark:text-white focus:border-indigo-400 focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">PS Time</label>
-            <input type="text" id="umTime" placeholder="05:00 / 07:00 / -" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-indigo-400 focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">Cluster</label>
-            <select id="umCluster" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-900 dark:text-white focus:border-indigo-400 focus:outline-none">
-              <option value="MTBU">MTBU</option>
-              <option value="MTBS">MTBS</option>
-              <option value="TAL UTARA">TAL UTARA</option>
-              <option value="TSBC">TSBC</option>
-              <option value="SSE">SSE</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">No. Reservasi PS (FIX)</label>
-            <input type="text" id="umPsRsvNo" placeholder="Contoh: 1894512" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 font-mono text-xs font-bold text-slate-900 dark:text-white focus:border-indigo-400 focus:outline-none" />
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">Keterangan / Status Unit</label>
-          <input type="text" id="umKet" placeholder="Contoh: TIDAK MASUK DPS / REPLAN" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-indigo-400 focus:outline-none" />
-        </div>
-      </div>
-      <div class="flex items-center justify-between border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 px-5 py-3">
-        <button type="button" id="umDeleteBtn" onclick="triggerDeleteFromUnitModal()" class="hidden inline-flex items-center gap-1 rounded-xl border border-rose-200 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-950/40 px-3 py-2 text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-100 cursor-pointer">
-          <i data-lucide="trash-2" class="h-3.5 w-3.5"></i> Hapus Unit
-        </button>
-        <div class="flex items-center gap-2 ml-auto">
-          <button type="button" onclick="closeModal('unitModal')" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 cursor-pointer">Batal</button>
-          <button type="button" onclick="saveUnitModal()" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 cursor-pointer">Simpan Unit</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ========================================================================= -->
-  <!-- MODAL 5: EDIT KETERANGAN UNIT                                             -->
-  <!-- ========================================================================= -->
-  <div id="ketModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 modal-backdrop p-4">
+  <div id="adminLoginModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 modal-backdrop p-4">
     <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
-      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 px-5 py-3.5">
-        <h3 id="ketModalTitle" class="text-sm font-bold text-slate-900 dark:text-white">Keterangan Unit</h3>
-        <button type="button" onclick="closeModal('ketModal')" class="rounded-lg p-1 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"><i data-lucide="x" class="h-4 w-4"></i></button>
-      </div>
-      <div class="p-5 space-y-3">
-        <input type="text" id="ketInput" placeholder="Contoh: TIDAK MASUK DPS / REPLAN" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-900 dark:text-white focus:border-indigo-400 focus:outline-none" />
-        <div class="flex flex-wrap gap-1.5">
-          <button type="button" onclick="document.getElementById('ketInput').value='TIDAK MASUK DPS'" class="rounded-lg bg-rose-50 dark:bg-rose-500/20 px-2 py-1 text-[11px] font-bold text-rose-700 dark:text-rose-300 cursor-pointer">TIDAK MASUK DPS</button>
-          <button type="button" onclick="document.getElementById('ketInput').value='REPLAN'" class="rounded-lg bg-amber-50 dark:bg-amber-500/20 px-2 py-1 text-[11px] font-bold text-amber-700 dark:text-amber-300 cursor-pointer">REPLAN</button>
-          <button type="button" onclick="document.getElementById('ketInput').value=''" class="rounded-lg bg-slate-100 dark:bg-slate-800 px-2 py-1 text-[11px] font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">Kosongkan</button>
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 bg-gradient-to-r from-indigo-50/80 to-sky-50/60 dark:from-indigo-950/50 dark:to-slate-900 px-5 py-3.5">
+        <div class="flex items-center gap-2.5">
+          <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-600 text-white">
+            <i data-lucide="lock" class="h-4 w-4"></i>
+          </span>
+          <div>
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Login User Admin</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Masuk untuk akses upload, edit &amp; validasi</p>
+          </div>
         </div>
+        <button type="button" onclick="closeModal('adminLoginModal')" class="rounded-lg p-1 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"><i data-lucide="x" class="h-4 w-4"></i></button>
       </div>
-      <div class="flex justify-end gap-2 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 px-5 py-3">
-        <button type="button" onclick="closeModal('ketModal')" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">Batal</button>
-        <button type="button" onclick="saveKetModal()" class="rounded-xl bg-indigo-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-indigo-700 cursor-pointer">Simpan</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ========================================================================= -->
-  <!-- MODAL 6: BUAT PLAN DATE BARU                                              -->
-  <!-- ========================================================================= -->
-  <div id="newPlanModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 modal-backdrop p-4">
-    <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
-      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 px-5 py-3.5">
-        <h3 class="text-sm font-bold text-slate-900 dark:text-white">Buat Jadwal Plan Date Baru</h3>
-        <button type="button" onclick="closeModal('newPlanModal')" class="rounded-lg p-1 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"><i data-lucide="x" class="h-4 w-4"></i></button>
-      </div>
-      <div class="p-5 space-y-3">
+      <form onsubmit="submitAdminLogin(event)" class="p-5 space-y-3.5">
         <div>
-          <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">Tanggal Plan Date *</label>
-          <input type="date" id="npDateInput" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-bold text-slate-900 dark:text-white" />
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">Username</label>
+          <input type="text" id="loginUsernameInput" autocomplete="username" placeholder="admin" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-900 dark:text-white focus:border-indigo-400 focus:outline-none" />
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">Issued Date (H-1)</label>
-          <input type="text" id="npIssuedInput" placeholder="Contoh: 28/11/2026" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs text-slate-900 dark:text-white" />
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">Password / PIN</label>
+          <input type="password" id="loginPasswordInput" autocomplete="current-password" placeholder="••••" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 font-mono text-xs font-bold text-slate-900 dark:text-white focus:border-indigo-400 focus:outline-none" />
         </div>
-      </div>
-      <div class="flex justify-end gap-2 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 px-5 py-3">
-        <button type="button" onclick="closeModal('newPlanModal')" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">Batal</button>
-        <button type="button" onclick="createNewPlanDate()" class="rounded-xl bg-indigo-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-indigo-700 cursor-pointer">Buat Plan</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ========================================================================= -->
-  <!-- MODAL 7: VALIDASI DIGITAL SIGN-OFF                                        -->
-  <!-- ========================================================================= -->
-  <div id="approvalModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 modal-backdrop p-4">
-    <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
-      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 px-5 py-3.5">
-        <h3 id="apModalTitle" class="text-sm font-bold text-slate-900 dark:text-white">Validasi Sign-Off</h3>
-        <button type="button" onclick="closeModal('approvalModal')" class="rounded-lg p-1 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"><i data-lucide="x" class="h-4 w-4"></i></button>
-      </div>
-      <div class="p-5 space-y-3">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">Nama PIC</label>
-          <input type="text" id="apNameInput" placeholder="Masukkan nama lengkap..." class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-bold uppercase text-slate-900 dark:text-white" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">Jabatan / Divisi</label>
-          <input type="text" id="apRoleInput" placeholder="[ COP SHIFT 1 ]" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs text-slate-900 dark:text-white" />
-        </div>
-        <label class="flex items-center gap-2 pt-1 cursor-pointer">
-          <input type="checkbox" id="apSignedCheck" class="h-4 w-4 rounded border-slate-300 text-indigo-600" />
-          <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">Tandai Sudah Diverifikasi / Signed</span>
+        <label class="flex items-center gap-2 cursor-pointer pt-0.5">
+          <input type="checkbox" id="loginRememberCheck" class="h-4 w-4 rounded border-slate-300 text-indigo-600" />
+          <span class="text-xs font-medium text-slate-600 dark:text-slate-300">Ingat login di perangkat ini</span>
         </label>
-      </div>
-      <div class="flex justify-end gap-2 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 px-5 py-3">
-        <button type="button" onclick="closeModal('approvalModal')" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">Batal</button>
-        <button type="button" onclick="saveApprovalModal()" class="rounded-xl bg-indigo-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-indigo-700 cursor-pointer">Simpan Validasi</button>
-      </div>
+        <p class="text-[10px] text-slate-400 dark:text-slate-500">Default awal: username <b>admin</b>, password <b>1234</b> (bisa diubah setelah login).</p>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <button type="button" onclick="closeModal('adminLoginModal')" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">Batal</button>
+          <button type="submit" class="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 cursor-pointer">
+            <i data-lucide="log-in" class="h-3.5 w-3.5"></i> Masuk Admin
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 
   <!-- ========================================================================= -->
-  <!-- MODAL 8: KONFIRMASI HAPUS UNIT                                            -->
+  <!-- MODAL 10B: PENGATURAN AKUN ADMIN (UBAH USERNAME / PIN)                    -->
   <!-- ========================================================================= -->
-  <div id="deleteConfirmModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 modal-backdrop p-4">
-    <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
-      <div class="flex items-start gap-3">
-        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-100 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400">
-          <i data-lucide="alert-triangle" class="h-5 w-5"></i>
-        </div>
-        <div>
-          <h3 class="text-sm font-bold text-slate-900 dark:text-white">Hapus Unit?</h3>
-          <p id="deleteConfirmText" class="mt-1 text-xs text-slate-500 dark:text-slate-400">Unit ini beserta seluruh nomor reservasinya akan dihapus dari tanggal aktif.</p>
-        </div>
-      </div>
-      <div class="flex justify-end gap-2">
-        <button type="button" onclick="closeModal('deleteConfirmModal')" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">Batal</button>
-        <button type="button" onclick="confirmDeleteUnit()" class="rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-rose-700 cursor-pointer">Ya, Hapus</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ========================================================================= -->
-  <!-- MODAL 9: RESET / DELETE ALL PER TANGGAL                                   -->
-  <!-- ========================================================================= -->
-  <div id="resetPlanModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 modal-backdrop p-4">
-    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
-      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 bg-rose-50/70 dark:bg-rose-950/40 px-5 py-3.5">
-        <h3 class="text-sm font-bold text-rose-800 dark:text-rose-300">Reset / Hapus Data Tanggal Aktif</h3>
-        <button type="button" onclick="closeModal('resetPlanModal')" class="rounded-lg p-1 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"><i data-lucide="x" class="h-4 w-4"></i></button>
+  <div id="adminAccountModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 modal-backdrop p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 px-5 py-3.5">
+        <h3 class="text-sm font-bold text-slate-900 dark:text-white">Pengaturan Akun Admin</h3>
+        <button type="button" onclick="closeModal('adminAccountModal')" class="rounded-lg p-1 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"><i data-lucide="x" class="h-4 w-4"></i></button>
       </div>
       <div class="p-5 space-y-3">
-        <p class="text-xs text-slate-600 dark:text-slate-300">Pilih tindakan untuk jadwal <b id="resetPlanDateLabel" class="text-slate-900 dark:text-white">-</b>:</p>
-        <button type="button" onclick="executeResetUnitsOnly()" class="w-full rounded-xl border border-amber-200 dark:border-amber-500/40 bg-amber-50/60 dark:bg-amber-950/30 p-3 text-left hover:bg-amber-100/70 transition-colors cursor-pointer">
-          <div class="text-xs font-bold text-amber-800 dark:text-amber-300">1. Kosongkan Semua Unit (Keep Tanggal)</div>
-          <div class="text-[11px] text-amber-700/80 dark:text-amber-400/80">Menghapus seluruh baris unit agar siap di-upload PDF/Excel baru pada tanggal ini.</div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">Username Admin Baru</label>
+          <input type="text" id="accNewUsername" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-900 dark:text-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">Password / PIN Lama *</label>
+          <input type="password" id="accOldPassword" placeholder="Masukkan password saat ini" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 font-mono text-xs text-slate-900 dark:text-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">Password / PIN Baru (Opsional)</label>
+          <input type="password" id="accNewPassword" placeholder="Kosongkan jika tidak diubah" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 font-mono text-xs text-slate-900 dark:text-white" />
+        </div>
+      </div>
+      <div class="flex items-center justify-between border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 px-5 py-3">
+        <button type="button" onclick="closeModal('adminAccountModal');logoutAdmin();" class="inline-flex items-center gap-1 rounded-xl border border-rose-200 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-950/40 px-3 py-1.5 text-xs font-bold text-rose-700 dark:text-rose-300 hover:bg-rose-100 cursor-pointer">
+          <i data-lucide="log-out" class="h-3.5 w-3.5"></i> Logout
         </button>
-        <button type="button" onclick="executeDeleteEntirePlanDate()" class="w-full rounded-xl border border-rose-200 dark:border-rose-500/40 bg-rose-50/60 dark:bg-rose-950/30 p-3 text-left hover:bg-rose-100/70 transition-colors cursor-pointer">
-          <div class="text-xs font-bold text-rose-800 dark:text-rose-300">2. Hapus Permanen Plan Date Ini</div>
-          <div class="text-[11px] text-rose-700/80 dark:text-rose-400/80">Menghapus seluruh record tanggal ini dari lokal &amp; Cloud Database.</div>
-        </button>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeModal('adminAccountModal')" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">Batal</button>
+          <button type="button" onclick="saveAdminAccountChanges()" class="rounded-xl bg-indigo-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-indigo-700 cursor-pointer">Simpan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 10C: SHARE LINK UMUM (PUBLIK)                                       -->
+  <!-- ========================================================================= -->
+  <div id="sharePublicModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 modal-backdrop p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 bg-gradient-to-r from-emerald-50/80 to-sky-50/60 dark:from-emerald-950/40 dark:to-slate-900 px-5 py-3.5">
+        <div class="flex items-center gap-2.5">
+          <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white">
+            <i data-lucide="share-2" class="h-4 w-4"></i>
+          </span>
+          <div>
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Bagikan Link Tampilan Umum (Publik)</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Tampilan bersih tanpa tombol edit, upload, maupun tombol Login Admin.</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('sharePublicModal')" class="rounded-lg p-1 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+      <div class="p-5 space-y-4 text-xs">
+        <div class="space-y-1.5">
+          <label class="block font-bold text-slate-700 dark:text-slate-200">1. Link Umum — Khusus Tanggal Aktif (<span id="shareActiveDateLabel" class="text-indigo-600 dark:text-indigo-400">-</span>)</label>
+          <div class="flex gap-2">
+            <input type="text" id="shareUrlSpecificDate" readonly class="flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 font-mono text-[11px] text-slate-700 dark:text-slate-200" />
+            <button type="button" onclick="copyShareUrl('shareUrlSpecificDate')" class="inline-flex items-center gap-1 rounded-xl bg-indigo-600 px-3 py-2 text-xs font-bold text-white hover:bg-indigo-700 shrink-0 cursor-pointer">
+              <i data-lucide="copy" class="h-3.5 w-3.5"></i> Salin
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="block font-bold text-slate-700 dark:text-slate-200">2. Link Umum — Selalu Membuka Tanggal Terbaru</label>
+          <div class="flex gap-2">
+            <input type="text" id="shareUrlLatest" readonly class="flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 font-mono text-[11px] text-slate-700 dark:text-slate-200" />
+            <button type="button" onclick="copyShareUrl('shareUrlLatest')" class="inline-flex items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 shrink-0 cursor-pointer">
+              <i data-lucide="copy" class="h-3.5 w-3.5"></i> Salin
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <button type="button" onclick="sharePublicViaWhatsApp()" class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 cursor-pointer">
+            <i data-lucide="message-circle" class="h-4 w-4"></i> Kirim ke WhatsApp
+          </button>
+          <button type="button" onclick="closeModal('sharePublicModal');toggleAdminPreviewPublic(true);" class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/15 px-3.5 py-2.5 text-xs font-bold text-amber-800 dark:text-amber-300 hover:bg-amber-100 cursor-pointer">
+            <i data-lucide="eye" class="h-4 w-4"></i> Preview Tampilan Umum
+          </button>
+        </div>
       </div>
       <div class="flex justify-end border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 px-5 py-3">
-        <button type="button" onclick="closeModal('resetPlanModal')" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">Tutup</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ========================================================================= -->
-  <!-- MODAL 10: ROLE ACCESS (ADMIN & PUBLIK)                                    -->
-  <!-- ========================================================================= -->
-  <div id="roleModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 modal-backdrop p-4">
-    <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
-      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 px-5 py-3.5">
-        <h3 class="text-sm font-bold text-slate-900 dark:text-white">Pilih Mode Akses User</h3>
-        <button type="button" onclick="closeModal('roleModal')" class="rounded-lg p-1 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"><i data-lucide="x" class="h-4 w-4"></i></button>
-      </div>
-      <div class="p-5 space-y-3">
-        <div class="grid grid-cols-2 gap-2.5">
-          <button type="button" onclick="selectRoleOption('admin')" data-role-opt="admin" class="role-opt-btn rounded-xl border p-3 text-left transition-all cursor-pointer">
-            <div class="text-xs font-bold">Admin</div>
-            <div class="text-[10px] opacity-75 mt-0.5">Full Edit, Upload &amp; Undo</div>
-          </button>
-          <button type="button" onclick="selectRoleOption('public')" data-role-opt="public" class="role-opt-btn rounded-xl border p-3 text-left transition-all cursor-pointer">
-            <div class="text-xs font-bold">Umum (Publik)</div>
-            <div class="text-[10px] opacity-75 mt-0.5">Tabel Bersih &amp; Siap Print</div>
-          </button>
-        </div>
-        <div id="adminPinWrap" class="hidden space-y-1">
-          <label class="block text-xs font-bold text-slate-700 dark:text-slate-200">Masukkan PIN Admin (Default: 1234)</label>
-          <input type="password" id="adminPinInput" placeholder="••••" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-mono font-bold text-slate-900 dark:text-white" />
-        </div>
-      </div>
-      <div class="flex justify-end gap-2 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 px-5 py-3">
-        <button type="button" onclick="closeModal('roleModal')" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">Batal</button>
-        <button type="button" onclick="applySelectedRole()" class="rounded-xl bg-indigo-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-indigo-700 cursor-pointer">Terapkan</button>
+        <button type="button" onclick="closeModal('sharePublicModal')" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">Tutup</button>
       </div>
     </div>
   </div>
@@ -1209,16 +857,22 @@ function doPost(e) {
     const LOCAL_CLOUD_KEY = "dps_mtbu_pro_cloud_v3";
     const LOCAL_RSV_SHEET_KEY = "dps_mtbu_pro_rsv_sheet_v1";
     const LOCAL_THEME_KEY = "dps_mtbu_pro_theme_v3";
-    const ADMIN_PIN = "1234";
+    const LOCAL_ADMIN_CREDS_KEY = "dps_mtbu_pro_admin_creds_v1";
+    const LOCAL_ADMIN_SESSION_KEY = "dps_mtbu_pro_admin_session_v1";
+    const DEFAULT_ADMIN_CREDS = { username: "admin", password: "1234" };
     const DEFAULT_PLAN_DATE = "2026-11-28";
 
     const state = {
       plans: {},
       activeDate: DEFAULT_PLAN_DATE,
+      requestedDateFromUrl: null,
       plantFilter: "ALL",
       searchAllDates: true,
-      userRole: "admin",
-      pendingRoleOption: "admin",
+      userRole: "public",
+      adminPreviewPublic: false,
+      isStrictPublicLink: false,
+      adminUsername: "admin",
+      logoClickTimes: [],
       darkMode: false,
       cloudConfig: { ...HARDCODED_CLOUD_CONFIG },
       rsvSheetConfig: { ...HARDCODED_RSV_SHEET_CONFIG },
@@ -1481,56 +1135,198 @@ function doPost(e) {
       updateThemeIcon();
     };
 
-    function applyRoleUI() {
-      const isAdmin = state.userRole === "admin";
-      document.querySelectorAll(".admin-only").forEach((el) => el.classList.toggle("hidden", !isAdmin));
-      document.querySelectorAll(".public-only").forEach((el) => el.classList.toggle("hidden", isAdmin));
+    function isAdminMode() {
+      return state.userRole === "admin" && !state.adminPreviewPublic;
+    }
 
-      const lbl = document.getElementById("roleBadgeLabel");
-      const btn = document.getElementById("roleBadgeBtn");
-      if (lbl) lbl.textContent = isAdmin ? "Admin" : "Umum";
-      if (btn) {
-        btn.className = isAdmin
-          ? "inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 dark:border-indigo-500/40 bg-indigo-50 dark:bg-indigo-500/15 px-2.5 py-1.5 text-xs font-bold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 cursor-pointer"
-          : "inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-500/15 px-2.5 py-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 cursor-pointer";
+    function getAdminCreds() {
+      try {
+        const raw = localStorage.getItem(LOCAL_ADMIN_CREDS_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && p.username && p.password) return p;
+        }
+      } catch {}
+      return { ...DEFAULT_ADMIN_CREDS };
+    }
+
+    function initAuthAndUrlParams() {
+      const params = new URLSearchParams(window.location.search || "");
+      const viewParam = (params.get("view") || "").toLowerCase();
+      const dateParam = (params.get("date") || "").trim();
+      const adminParam = params.get("admin");
+
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dateParam)) {
+        state.requestedDateFromUrl = dateParam;
       }
+
+      if (viewParam === "umum" || viewParam === "public") {
+        state.isStrictPublicLink = true;
+        state.userRole = "public";
+        return;
+      }
+
+      // Restore admin session if saved
+      try {
+        const savedSession = localStorage.getItem(LOCAL_ADMIN_SESSION_KEY) || sessionStorage.getItem(LOCAL_ADMIN_SESSION_KEY);
+        if (savedSession) {
+          const parsed = JSON.parse(savedSession);
+          if (parsed && parsed.loggedIn) {
+            state.userRole = "admin";
+            state.adminUsername = parsed.username || getAdminCreds().username;
+          }
+        }
+      } catch {}
+
+      if (adminParam === "1" && state.userRole !== "admin") {
+        setTimeout(() => openAdminLoginModal(), 180);
+      }
+    }
+
+    function applyRoleUI() {
+      const adminActive = isAdminMode();
+      document.querySelectorAll(".admin-only").forEach((el) => el.classList.toggle("hidden", !adminActive));
+      document.querySelectorAll(".public-only").forEach((el) => el.classList.toggle("hidden", adminActive));
+
+      const loginBtn = document.getElementById("loginAdminBtn");
+      if (loginBtn) {
+        const hideLoginBtn = adminActive || state.adminPreviewPublic || state.isStrictPublicLink;
+        loginBtn.classList.toggle("hidden", hideLoginBtn);
+      }
+
+      const previewBanner = document.getElementById("adminPreviewBanner");
+      if (previewBanner) {
+        previewBanner.classList.toggle("hidden", !(state.userRole === "admin" && state.adminPreviewPublic));
+      }
+
+      const badgeLbl = document.getElementById("adminUsernameBadge");
+      if (badgeLbl) badgeLbl.textContent = `Admin (${state.adminUsername || "admin"})`;
+
       updateUndoButton();
     }
 
-    window.openRoleModal = function () {
-      state.pendingRoleOption = state.userRole;
-      document.getElementById("adminPinInput").value = "";
-      selectRoleOption(state.userRole);
-      openModal("roleModal");
-    };
-
-    window.selectRoleOption = function (role) {
-      state.pendingRoleOption = role;
-      document.querySelectorAll(".role-opt-btn").forEach((btn) => {
-        const active = btn.dataset.roleOpt === role;
-        btn.className = `role-opt-btn rounded-xl border p-3 text-left transition-all cursor-pointer ${
-          active
-            ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-500/20 text-indigo-800 dark:text-indigo-200 ring-2 ring-indigo-200 dark:ring-indigo-500/30"
-            : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300"
-        }`;
-      });
-      const needPin = role === "admin" && state.userRole !== "admin";
-      document.getElementById("adminPinWrap").classList.toggle("hidden", !needPin);
-    };
-
-    window.applySelectedRole = function () {
-      if (state.pendingRoleOption === "admin" && state.userRole !== "admin") {
-        const pin = document.getElementById("adminPinInput").value.trim();
-        if (pin !== ADMIN_PIN) {
-          showToast("PIN Admin salah! (Default: 1234)", "error");
-          return;
-        }
+    window.handleLogoSecretClick = function () {
+      if (state.userRole === "admin") return;
+      const now = Date.now();
+      state.logoClickTimes.push(now);
+      state.logoClickTimes = state.logoClickTimes.filter((t) => now - t < 900);
+      if (state.logoClickTimes.length >= 3) {
+        state.logoClickTimes = [];
+        openAdminLoginModal();
       }
-      state.userRole = state.pendingRoleOption;
+    };
+
+    window.openAdminLoginModal = function () {
+      const creds = getAdminCreds();
+      document.getElementById("loginUsernameInput").value = creds.username || "admin";
+      document.getElementById("loginPasswordInput").value = "";
+      document.getElementById("loginRememberCheck").checked = false;
+      openModal("adminLoginModal");
+      setTimeout(() => document.getElementById("loginPasswordInput").focus(), 80);
+    };
+
+    window.submitAdminLogin = function (e) {
+      if (e) e.preventDefault();
+      const uInput = document.getElementById("loginUsernameInput").value.trim().toLowerCase();
+      const pInput = document.getElementById("loginPasswordInput").value.trim();
+      const remember = document.getElementById("loginRememberCheck").checked;
+      const creds = getAdminCreds();
+
+      if (uInput !== String(creds.username).toLowerCase() || pInput !== String(creds.password)) {
+        showToast("Username atau Password/PIN Admin salah!", "error");
+        return;
+      }
+
+      state.userRole = "admin";
+      state.adminPreviewPublic = false;
+      state.isStrictPublicLink = false;
+      state.adminUsername = creds.username;
+
+      const sessionObj = JSON.stringify({ loggedIn: true, username: creds.username, at: Date.now() });
+      try {
+        if (remember) {
+          localStorage.setItem(LOCAL_ADMIN_SESSION_KEY, sessionObj);
+          sessionStorage.removeItem(LOCAL_ADMIN_SESSION_KEY);
+        } else {
+          sessionStorage.setItem(LOCAL_ADMIN_SESSION_KEY, sessionObj);
+          localStorage.removeItem(LOCAL_ADMIN_SESSION_KEY);
+        }
+      } catch {}
+
       applyRoleUI();
       renderAll();
-      closeModal("roleModal");
-      showToast(`Mode dialihkan ke ${state.userRole === "admin" ? "Admin (Full Access)" : "Umum (Tabel Bersih)"}.`, "success");
+      closeModal("adminLoginModal");
+      showToast(`Login berhasil! Selamat datang, ${creds.username}.`, "success");
+    };
+
+    window.logoutAdmin = function () {
+      state.userRole = "public";
+      state.adminPreviewPublic = false;
+      try {
+        localStorage.removeItem(LOCAL_ADMIN_SESSION_KEY);
+        sessionStorage.removeItem(LOCAL_ADMIN_SESSION_KEY);
+      } catch {}
+      applyRoleUI();
+      renderAll();
+      showToast("Anda telah logout. Tampilan kembali ke Mode Umum.", "info");
+    };
+
+    window.openAdminAccountModal = function () {
+      if (!isAdminMode()) return;
+      const creds = getAdminCreds();
+      document.getElementById("accNewUsername").value = creds.username || "admin";
+      document.getElementById("accOldPassword").value = "";
+      document.getElementById("accNewPassword").value = "";
+      openModal("adminAccountModal");
+    };
+
+    window.saveAdminAccountChanges = function () {
+      const creds = getAdminCreds();
+      const newUser = document.getElementById("accNewUsername").value.trim();
+      const oldPass = document.getElementById("accOldPassword").value.trim();
+      const newPass = document.getElementById("accNewPassword").value.trim();
+
+      if (!newUser) { showToast("Username tidak boleh kosong.", "warning"); return; }
+      if (oldPass !== creds.password) { showToast("Password/PIN lama salah!", "error"); return; }
+
+      const updated = { username: newUser, password: newPass || creds.password };
+      try { localStorage.setItem(LOCAL_ADMIN_CREDS_KEY, JSON.stringify(updated)); } catch {}
+      state.adminUsername = updated.username;
+      applyRoleUI();
+      closeModal("adminAccountModal");
+      showToast("Akun Admin berhasil diperbarui!", "success");
+    };
+
+    window.toggleAdminPreviewPublic = function (enable) {
+      if (state.userRole !== "admin") return;
+      state.adminPreviewPublic = Boolean(enable);
+      applyRoleUI();
+      renderAll();
+    };
+
+    function getCleanBaseUrl() {
+      return `${window.location.origin}${window.location.pathname}`;
+    }
+
+    window.openSharePublicModal = function () {
+      const base = getCleanBaseUrl();
+      const dt = state.activeDate;
+      document.getElementById("shareActiveDateLabel").textContent = formatIndonesianDate(dt);
+      document.getElementById("shareUrlSpecificDate").value = `${base}?view=umum&date=${encodeURIComponent(dt)}`;
+      document.getElementById("shareUrlLatest").value = `${base}?view=umum`;
+      openModal("sharePublicModal");
+    };
+
+    window.copyShareUrl = function (inputId) {
+      const el = document.getElementById(inputId);
+      if (el && el.value) copyTextFallback(el.value);
+    };
+
+    window.sharePublicViaWhatsApp = function () {
+      const url = document.getElementById("shareUrlSpecificDate").value;
+      const dtLabel = formatIndonesianDate(state.activeDate);
+      const msg = `*MONITORING PERSIAPAN DPS H-1 — APL MTBU*\nPlan Date: *${dtLabel}*\n\nSilakan pantau status reservasi Plant 1 (MTBU 1) & Plant 2 (MTBU 2) secara online melalui link berikut:\n${url}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
     };
 
     // ==================== UNDO STACK ====================
@@ -1557,7 +1353,7 @@ function doPost(e) {
     }
 
     window.performUndo = async function () {
-      if (state.userRole !== "admin" || state.undoStack.length === 0) return;
+      if (!isAdminMode() || state.undoStack.length === 0) return;
       const last = state.undoStack.pop();
       state.plans[last.planDate] = last.snapshot;
       state.activeDate = last.planDate;
@@ -1666,7 +1462,9 @@ function doPost(e) {
         savePlansToLocal();
       }
       const dates = Object.keys(state.plans).sort().reverse();
-      state.activeDate = dates[0] || DEFAULT_PLAN_DATE;
+      state.activeDate = (state.requestedDateFromUrl && state.plans[state.requestedDateFromUrl])
+        ? state.requestedDateFromUrl
+        : (dates[0] || DEFAULT_PLAN_DATE);
       renderDateDropdown();
       renderAll();
 
@@ -1739,7 +1537,11 @@ function doPost(e) {
           state.cloudOffline = false;
           setSyncBadge("online", "Supabase Online");
           const dates = Object.keys(state.plans).sort().reverse();
-          if (!state.plans[state.activeDate]) state.activeDate = dates[0] || DEFAULT_PLAN_DATE;
+          if (state.requestedDateFromUrl && state.plans[state.requestedDateFromUrl]) {
+            state.activeDate = state.requestedDateFromUrl;
+          } else if (!state.plans[state.activeDate]) {
+            state.activeDate = dates[0] || DEFAULT_PLAN_DATE;
+          }
           renderDateDropdown();
           renderAll();
           if (manual) showToast(`Sinkronisasi Supabase berhasil (${dates.length} tanggal histori).`, "success");
@@ -2889,7 +2691,7 @@ function doPost(e) {
       document.getElementById("rdvRsvNo").textContent = rsv.no;
       document.getElementById("rdvUnitInfo").textContent = `Unit: ${unit.code} (PS ${unit.ps} | ${unit.time}) — ${unit.plant === "PLANT 1" ? "Plant 1 (MTBU 1)" : "Plant 2 (MTBU 2)"}`;
 
-      const isAdmin = state.userRole === "admin";
+      const isAdmin = isAdminMode();
       const quickBar = document.getElementById("rdvAdminQuickBar");
       if (quickBar) {
         quickBar.classList.toggle("hidden", !isAdmin);
@@ -3000,7 +2802,7 @@ function doPost(e) {
     };
 
     window.quickUpdateRsvStatusFromDetail = async function (newStatus, spbOkFlag) {
-      if (!state.detailViewCtx || state.userRole !== "admin") return;
+      if (!state.detailViewCtx || !isAdminMode()) return;
       const { planDate, unitId, category, rsvIndex } = state.detailViewCtx;
       const plan = state.plans[planDate] || getActivePlan();
       const unit = plan?.units?.find((u) => u.id === unitId);
@@ -3045,7 +2847,7 @@ function doPost(e) {
     };
 
     window.switchFromViewToEdit = function () {
-      if (!state.detailViewCtx || state.userRole !== "admin") return;
+      if (!state.detailViewCtx || !isAdminMode()) return;
       const { planDate, unitId, category, rsvIndex } = state.detailViewCtx;
       if (planDate && planDate !== state.activeDate) {
         state.activeDate = planDate;
@@ -3182,7 +2984,7 @@ function doPost(e) {
       const hasNote = Boolean(rsv.note && rsv.note.trim());
       const itemCount = Array.isArray(rsv.items) ? rsv.items.length : 0;
       const hasDetail = itemCount > 0 || Boolean(rsv.docUrl);
-      const isAdminEditable = !readOnly && state.userRole === "admin";
+      const isAdminEditable = !readOnly && isAdminMode();
       const detailCall = `openRsvDetailView('${escapeHtml(targetDate)}','${unitId}','${category}',${idx})`;
       const detailBadge = hasDetail
         ? `<span class="no-print inline-flex items-center gap-0.5 rounded bg-indigo-100 dark:bg-indigo-500/30 px-1 py-0.5 text-[9px] font-extrabold text-indigo-700 dark:text-indigo-200">${itemCount > 0 ? `${itemCount} item` : "Dok"}</span>`
@@ -3191,7 +2993,7 @@ function doPost(e) {
         ? `<span onclick="event.stopPropagation();openQuickEditRsv('${unitId}','${category}',${idx})" class="no-print no-png ml-0.5 inline-flex items-center justify-center rounded p-0.5 text-slate-500 hover:bg-slate-200/80 dark:hover:bg-slate-700 hover:text-indigo-600 cursor-pointer" title="Edit Status / Catatan Reservasi"><i data-lucide="pencil" class="h-2.5 w-2.5"></i></span>`
         : "";
 
-      if (!isAdminEditable && state.userRole !== "admin") {
+      if (!isAdminEditable && !isAdminMode()) {
         return `
           <button type="button" onclick="${detailCall}" class="group inline-flex flex-col items-start text-left leading-snug rounded px-1 py-0.5 -mx-1 hover:bg-indigo-50/70 dark:hover:bg-indigo-950/40 transition-colors cursor-pointer" title="Klik untuk melihat detail item reservasi ${escapeHtml(rsv.no)} dari Sheet RSV">
             <span class="inline-flex items-center gap-1.5">
@@ -3221,7 +3023,7 @@ function doPost(e) {
 
     function renderPlantSection(plantKey, title, subtitle, units, query) {
       const isP1 = plantKey === "PLANT 1";
-      const isAdmin = state.userRole === "admin";
+      const isAdmin = isAdminMode();
       const headerBg = isP1
         ? "bg-gradient-to-r from-indigo-900 via-indigo-800 to-slate-900 text-white"
         : "bg-gradient-to-r from-sky-900 via-sky-800 to-slate-900 text-white";
@@ -3430,7 +3232,7 @@ function doPost(e) {
       if (!grid) return;
       const apps = plan.approvals || createDefaultApprovals();
       const keys = ["created", "checked", "supply", "validated"];
-      const isAdmin = state.userRole === "admin";
+      const isAdmin = isAdminMode();
 
       grid.innerHTML = keys
         .map((k) => {
@@ -3709,7 +3511,7 @@ function doPost(e) {
         }
       }
       if (e.key === "Escape") {
-        ["uploadModal", "quickAddRsvModal", "quickEditRsvModal", "rsvDetailViewModal", "unitModal", "ketModal", "newPlanModal", "approvalModal", "deleteConfirmModal", "resetPlanModal", "roleModal", "cloudModal"].forEach(closeModal);
+        ["uploadModal", "quickAddRsvModal", "quickEditRsvModal", "rsvDetailViewModal", "unitModal", "ketModal", "newPlanModal", "approvalModal", "deleteConfirmModal", "resetPlanModal", "adminLoginModal", "adminAccountModal", "sharePublicModal", "cloudModal"].forEach(closeModal);
       }
     });
 
@@ -3733,6 +3535,7 @@ function doPost(e) {
 
     window.addEventListener("DOMContentLoaded", () => {
       initTheme();
+      initAuthAndUrlParams();
       applyRoleUI();
       updateSearchScopeUI();
       bindDropzone(document.getElementById("quickDropBanner"), true);
