@@ -545,6 +545,500 @@
   </main>
 
   <!-- ========================================================================= -->
+  <!-- MODAL 1: UPLOAD PDF / EXCEL / PASTE CEPAT                                 -->
+  <!-- ========================================================================= -->
+  <div id="uploadModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 modal-backdrop p-3 sm:p-4">
+    <div class="w-full max-w-4xl max-h-[92vh] flex flex-col rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 px-5 py-3.5">
+        <div class="flex items-center gap-2.5">
+          <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-100 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300">
+            <i data-lucide="upload" class="h-5 w-5"></i>
+          </span>
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Import Data DPS H-1 (PDF / Excel / Paste)</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Otomatis memisahkan Plant 1 (MTBU 1) &amp; Plant 2 (MTBU 2) beserta nomor reservasi PS &amp; BCS.</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('uploadModal')" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-700 hover:text-slate-700 dark:hover:text-white cursor-pointer">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+
+      <div class="flex border-b border-slate-200 dark:border-slate-800 px-5 pt-2 gap-4 text-xs font-bold">
+        <button type="button" onclick="switchUploadTab('pdf')" data-upload-tab="pdf" class="upload-tab-btn pb-2.5 border-b-2 cursor-pointer">1. Upload PDF DPS</button>
+        <button type="button" onclick="switchUploadTab('excel')" data-upload-tab="excel" class="upload-tab-btn pb-2.5 border-b-2 cursor-pointer">2. Upload Excel (.xlsx)</button>
+        <button type="button" onclick="switchUploadTab('paste')" data-upload-tab="paste" class="upload-tab-btn pb-2.5 border-b-2 cursor-pointer">3. Paste Cepat</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-5 space-y-4 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1">Tanggal Plan Date Tujuan</label>
+            <input type="date" id="importTargetDate" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-bold text-slate-900 dark:text-white" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1">Mode Penyimpanan</label>
+            <select id="importModeSelect" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-bold text-slate-900 dark:text-white">
+              <option value="merge">Gabungkan (Pertahankan input BCS/Tambahan lama)</option>
+              <option value="replace">Ganti Seluruh Data Tanggal Ini</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- TAB PDF -->
+        <div id="uploadTabPdf" class="space-y-3">
+          <label id="modalDropzone" class="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-indigo-300 dark:border-indigo-500/40 bg-indigo-50/40 dark:bg-indigo-950/20 p-6 text-center cursor-pointer hover:bg-indigo-50/80 dark:hover:bg-indigo-950/40 transition-colors">
+            <i data-lucide="file-text" class="h-8 w-8 text-indigo-500 mb-2"></i>
+            <span class="text-xs font-bold text-slate-800 dark:text-slate-100">Klik untuk pilih File PDF DPS atau tarik ke sini</span>
+            <span class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Format referensi PDF Daily Plan Schedule Maintenance</span>
+            <input type="file" accept=".pdf" class="hidden" onchange="handlePdfFileSelect(this.files[0])" />
+          </label>
+          <div id="pdfParseStatus" class="hidden rounded-xl border border-indigo-200 dark:border-indigo-500/30 bg-indigo-50/60 dark:bg-indigo-950/30 px-3.5 py-2.5 text-xs font-semibold text-indigo-800 dark:text-indigo-200"></div>
+        </div>
+
+        <!-- TAB EXCEL -->
+        <div id="uploadTabExcel" class="hidden space-y-3">
+          <label id="excelDropzone" class="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-emerald-300 dark:border-emerald-500/40 bg-emerald-50/40 dark:bg-emerald-950/20 p-6 text-center cursor-pointer hover:bg-emerald-50/80 dark:hover:bg-emerald-950/40 transition-colors">
+            <i data-lucide="file-spreadsheet" class="h-8 w-8 text-emerald-500 mb-2"></i>
+            <span class="text-xs font-bold text-slate-800 dark:text-slate-100">Klik untuk pilih File Excel (.xlsx / .xls) atau tarik ke sini</span>
+            <span class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Membaca format APL MTBU Plant 1 &amp; Plant 2 (PS, BCS, Tambahan, Keterangan)</span>
+            <input type="file" accept=".xlsx,.xls" class="hidden" onchange="handleExcelFileSelect(this.files[0])" />
+          </label>
+          <div id="excelParseStatus" class="hidden rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50/60 dark:bg-emerald-950/30 px-3.5 py-2.5 text-xs font-semibold text-emerald-800 dark:text-emerald-200"></div>
+        </div>
+
+        <!-- TAB PASTE -->
+        <div id="uploadTabPaste" class="hidden space-y-2.5">
+          <label class="block font-bold text-slate-700 dark:text-slate-200">Tempel Data Baris Unit (dari Excel / Teks)</label>
+          <textarea id="pasteRawInput" rows="5" placeholder="Contoh:&#10;WP1301	250	-	1940569&#10;LO102	750	-	1942279	1944392	1944393" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-3 font-mono text-xs text-slate-900 dark:text-white focus:border-indigo-400 focus:outline-none"></textarea>
+          <div class="flex justify-end">
+            <button type="button" onclick="parsePastedText()" class="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 dark:bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-slate-800 cursor-pointer">
+              <i data-lucide="sparkles" class="h-3.5 w-3.5"></i> Proses Teks Paste
+            </button>
+          </div>
+        </div>
+
+        <!-- PREVIEW TABLE -->
+        <div id="importPreviewSection" class="hidden space-y-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-800 dark:text-slate-100">Preview Hasil Ekstraksi (<span id="importDraftCount" class="text-indigo-600 dark:text-indigo-400">0</span> Unit)</span>
+            <span class="text-[11px] text-slate-400">Anda dapat mengoreksi data langsung di tabel sebelum disimpan.</span>
+          </div>
+          <div class="overflow-x-auto max-h-60 rounded-xl border border-slate-200 dark:border-slate-700">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-100 dark:bg-slate-800 text-[10px] font-bold uppercase text-slate-600 dark:text-slate-300 sticky top-0">
+                  <th class="px-2 py-2">Plant</th>
+                  <th class="px-2 py-2">Unit</th>
+                  <th class="px-2 py-2">PS</th>
+                  <th class="px-2 py-2">Time</th>
+                  <th class="px-2 py-2">Cluster</th>
+                  <th class="px-2 py-2">RSV PS</th>
+                  <th class="px-2 py-2">RSV BCS</th>
+                  <th class="px-2 py-2 text-center">Hapus</th>
+                </tr>
+              </thead>
+              <tbody id="importPreviewBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 px-5 py-3">
+        <button type="button" onclick="closeModal('uploadModal')" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">Batal</button>
+        <button type="button" id="confirmImportBtn" onclick="confirmImportDraft()" disabled class="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+          <i data-lucide="check" class="h-3.5 w-3.5"></i> Simpan ke Jadwal
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 2: QUICK ADD RESERVASI (+ PS / + BCS / + TAMBAHAN)                  -->
+  <!-- ========================================================================= -->
+  <div id="quickAddRsvModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 modal-backdrop p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 px-5 py-3.5">
+        <div>
+          <h3 id="qaTitle" class="text-sm font-bold text-slate-900 dark:text-white">Tambah Reservasi</h3>
+          <p id="qaSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400">Unit: -</p>
+        </div>
+        <button type="button" onclick="closeModal('quickAddRsvModal')" class="rounded-lg p-1 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+      <div class="p-5 space-y-3.5 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1">Nomor Reservasi (bisa banyak sekaligus, pisah spasi/koma/enter)</label>
+          <textarea id="qaNumbers" rows="2" placeholder="Contoh: 1853196 1853326 1901792" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 font-mono text-xs font-bold text-slate-900 dark:text-white focus:border-indigo-400 focus:outline-none"></textarea>
+          <div id="qaParsedPreview" class="hidden mt-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 px-2.5 py-1.5 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300"></div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1.5">Status Awal</label>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="selectQuickAddStatus('ADA', true)" data-qa-st="ADA_SPB" class="qa-status-btn rounded-lg border px-2.5 py-1.5 text-[11px] font-bold cursor-pointer">ADA [SPB OK]</button>
+            <button type="button" onclick="selectQuickAddStatus('ADA', false)" data-qa-st="ADA" class="qa-status-btn rounded-lg border px-2.5 py-1.5 text-[11px] font-bold cursor-pointer">ADA</button>
+            <button type="button" onclick="selectQuickAddStatus('SUDAH SUPPLY', true)" data-qa-st="SUPPLY" class="qa-status-btn rounded-lg border px-2.5 py-1.5 text-[11px] font-bold cursor-pointer">SUDAH SUPPLY</button>
+            <button type="button" onclick="selectQuickAddStatus('PARTS SM', false)" data-qa-st="PARTS SM" class="qa-status-btn rounded-lg border px-2.5 py-1.5 text-[11px] font-bold cursor-pointer">PARTS SM</button>
+            <button type="button" onclick="selectQuickAddStatus('BP', false)" data-qa-st="BP" class="qa-status-btn rounded-lg border px-2.5 py-1.5 text-[11px] font-bold cursor-pointer">Belum Cek</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1">PIC Supply (Opsional)</label>
+            <input type="text" id="qaPic" placeholder="Contoh: Hadriansyah 26/11" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs text-slate-900 dark:text-white" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1">Catatan Item Kosong (Opsional)</label>
+            <input type="text" id="qaNote" placeholder="Contoh: ITEM 6 KOSONG" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs text-slate-900 dark:text-white" />
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 px-5 py-3">
+        <button type="button" onclick="closeModal('quickAddRsvModal')" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">Batal</button>
+        <button type="button" onclick="saveQuickAddRsv()" class="rounded-xl bg-indigo-600 px-4 py-1.5 text-xs font-bold text-white hover:bg-indigo-700 cursor-pointer">Simpan (Enter)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 3: QUICK EDIT RESERVASI (STATUS & ITEM MANUAL)                      -->
+  <!-- ========================================================================= -->
+  <div id="quickEditRsvModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 modal-backdrop p-3 sm:p-4">
+    <div class="w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 px-5 py-3.5">
+        <div>
+          <h3 id="qeTitle" class="text-sm font-bold text-slate-900 dark:text-white">Edit Reservasi</h3>
+          <p id="qeSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400">Unit: -</p>
+        </div>
+        <button type="button" onclick="closeModal('quickEditRsvModal')" class="rounded-lg p-1 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+
+      <div class="flex border-b border-slate-200 dark:border-slate-800 px-5 pt-2 gap-4 text-xs font-bold">
+        <button type="button" onclick="switchQeTab('status')" data-qe-tab="status" class="qe-tab-btn pb-2.5 border-b-2 cursor-pointer">1. Status &amp; Validasi</button>
+        <button type="button" onclick="switchQeTab('items')" data-qe-tab="items" class="qe-tab-btn pb-2.5 border-b-2 cursor-pointer">
+          2. Catatan Item Manual <span id="qeItemCountBadge" class="ml-1 rounded-full bg-indigo-100 dark:bg-indigo-500/20 px-1.5 py-0.5 text-[10px] text-indigo-700 dark:text-indigo-300">0</span>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-5 text-xs">
+        <div id="qeTabStatus" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1">Nomor Reservasi</label>
+              <input type="text" id="qeNo" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 font-mono text-xs font-bold text-slate-900 dark:text-white" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1">Status</label>
+              <select id="qeStatus" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-bold text-slate-900 dark:text-white">
+                <option value="ADA">ADA</option>
+                <option value="SUDAH SUPPLY">SUDAH SUPPLY</option>
+                <option value="PARTS SM">PARTS SM</option>
+                <option value="BP">Belum Cek</option>
+              </select>
+            </div>
+          </div>
+          <label class="inline-flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" id="qeSpbOk" class="h-4 w-4 rounded border-slate-300 text-indigo-600" />
+            <span class="font-bold text-slate-700 dark:text-slate-200">Tandai SPB OK</span>
+          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1">PIC &amp; Tanggal Supply</label>
+              <input type="text" id="qePic" placeholder="Contoh: Hadriansyah 26/11/2026" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs text-slate-900 dark:text-white" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1">Catatan Item Kosong / Shortage</label>
+              <input type="text" id="qeNote" placeholder="Contoh: ITEM 7 &amp; 10 KOSONG" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs text-slate-900 dark:text-white" />
+            </div>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1">Link Dokumen Tambahan (Opsional — Google Drive / PDF)</label>
+            <input type="url" id="qeDocUrl" placeholder="https://..." class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 font-mono text-xs text-slate-900 dark:text-white" />
+          </div>
+        </div>
+
+        <div id="qeTabItems" class="hidden space-y-3">
+          <div class="space-y-1.5">
+            <label class="block font-bold text-slate-700 dark:text-slate-200">Paste Cepat dari SAP / Excel (Item | Part No | Deskripsi | Qty | UoM)</label>
+            <textarea id="qeItemsPaste" rows="3" placeholder="10	6215-51-5490	GASKET	1	EA" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-2.5 font-mono text-[11px] text-slate-900 dark:text-white"></textarea>
+            <div class="flex justify-between items-center">
+              <button type="button" onclick="addEmptyQeItem()" class="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 px-2.5 py-1 text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer">+ Tambah Baris Manual</button>
+              <button type="button" onclick="parseQeItemsPaste()" class="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-indigo-700 cursor-pointer">Tambahkan dari Paste</button>
+            </div>
+          </div>
+          <div id="qeItemsList" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 px-5 py-3">
+        <button type="button" onclick="deleteQuickEditRsv()" class="inline-flex items-center gap-1 rounded-xl border border-rose-200 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-950/40 px-3 py-1.5 text-xs font-bold text-rose-700 dark:text-rose-300 hover:bg-rose-100 cursor-pointer">
+          <i data-lucide="trash-2" class="h-3.5 w-3.5"></i> Hapus
+        </button>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeModal('quickEditRsvModal')" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">Batal</button>
+          <button type="button" onclick="saveQuickEditRsv()" class="rounded-xl bg-indigo-600 px-4 py-1.5 text-xs font-bold text-white hover:bg-indigo-700 cursor-pointer">Simpan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 4: VIEW DETAIL ISI RESERVASI (LIVE GOOGLE SHEET RSV)                -->
+  <!-- ========================================================================= -->
+  <div id="rsvDetailViewModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 modal-backdrop p-3 sm:p-4">
+    <div class="w-full max-w-4xl max-h-[92vh] flex flex-col rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 dark:border-slate-800 bg-gradient-to-r from-indigo-50/70 via-white to-sky-50/60 dark:from-indigo-950/40 dark:via-slate-900 dark:to-sky-950/30 px-5 py-3.5">
+        <div class="space-y-1 min-w-0">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span id="rdvCategoryBadge" class="rounded-md bg-indigo-600 px-2 py-0.5 text-[10px] font-extrabold text-white">PS RSV</span>
+            <span id="rdvStatusBadge" class="rounded-md bg-slate-900 dark:bg-slate-700 px-2 py-0.5 text-[10px] font-extrabold text-white">-</span>
+            <span id="rdvDateBadge" class="rounded-md bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[10px] font-bold text-slate-600 dark:text-slate-300">-</span>
+          </div>
+          <h3 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
+            Detail Reservasi <span id="rdvRsvNo" class="font-mono text-indigo-600 dark:text-indigo-400">-</span>
+          </h3>
+          <p id="rdvUnitInfo" class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Unit: -</p>
+        </div>
+        <button type="button" onclick="closeModal('rsvDetailViewModal')" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-700 hover:text-slate-700 dark:hover:text-white cursor-pointer">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+
+      <!-- ADMIN QUICK VALIDATION BAR -->
+      <div id="rdvAdminQuickBar" class="hidden flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-800/60 px-5 py-2.5 text-xs">
+        <span class="font-bold text-slate-600 dark:text-slate-300">Validasi Cepat (Admin):</span>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" onclick="quickUpdateRsvStatusFromDetail('ADA', false)" class="rounded-lg border border-cyan-300 dark:border-cyan-500/40 bg-cyan-50 dark:bg-cyan-500/15 px-2.5 py-1 text-[11px] font-bold text-cyan-800 dark:text-cyan-300 hover:bg-cyan-100 cursor-pointer">ADA</button>
+          <button type="button" onclick="quickUpdateRsvStatusFromDetail('ADA', true)" class="rounded-lg border border-blue-300 dark:border-blue-500/40 bg-blue-50 dark:bg-blue-500/15 px-2.5 py-1 text-[11px] font-bold text-blue-800 dark:text-blue-300 hover:bg-blue-100 cursor-pointer">ADA [SPB OK]</button>
+          <button type="button" onclick="quickUpdateRsvStatusFromDetail('SUDAH SUPPLY', true)" class="rounded-lg border border-emerald-300 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 cursor-pointer">SUDAH SUPPLY</button>
+          <button type="button" onclick="quickUpdateRsvStatusFromDetail('PARTS SM', false)" class="rounded-lg border border-purple-300 dark:border-purple-500/40 bg-purple-50 dark:bg-purple-500/15 px-2.5 py-1 text-[11px] font-bold text-purple-800 dark:text-purple-300 hover:bg-purple-100 cursor-pointer">PARTS SM</button>
+          <button type="button" onclick="quickUpdateRsvStatusFromDetail('BP', false)" class="rounded-lg border border-rose-300 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/15 px-2.5 py-1 text-[11px] font-bold text-rose-800 dark:text-rose-300 hover:bg-rose-100 cursor-pointer">Belum Cek</button>
+        </div>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-5 space-y-4 text-xs">
+        <div id="rdvMetaBox" class="hidden flex-wrap gap-2"></div>
+        <div id="rdvSheetContainer" class="space-y-2.5"></div>
+        <div id="rdvItemsContainer" class="space-y-2.5"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 px-5 py-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="refreshRsvDetailFromSheet()" class="inline-flex items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer">
+            <i data-lucide="refresh-cw" class="h-3.5 w-3.5 text-emerald-500"></i> Refresh Sheet
+          </button>
+          <a id="rdvOpenSheetBtn" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 rounded-xl border border-emerald-200 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-500/15 px-3 py-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100">
+            <i data-lucide="external-link" class="h-3.5 w-3.5"></i> Buka Spreadsheet
+          </a>
+          <a id="rdvDocLinkBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1 rounded-xl border border-sky-200 dark:border-sky-500/40 bg-sky-50 dark:bg-sky-500/15 px-3 py-1.5 text-xs font-bold text-sky-700 dark:text-sky-300 hover:bg-sky-100">
+            <i data-lucide="file-text" class="h-3.5 w-3.5"></i> Buka Dokumen
+          </a>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="rdvCopyBtn" onclick="copyRsvDetailItems()" class="hidden inline-flex items-center gap-1 rounded-xl border border-indigo-200 dark:border-indigo-500/40 bg-indigo-50 dark:bg-indigo-500/15 px-3 py-1.5 text-xs font-bold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 cursor-pointer">
+            <i data-lucide="copy" class="h-3.5 w-3.5"></i> Salin Isi
+          </button>
+          <button type="button" id="rdvEditBtn" onclick="switchFromViewToEdit()" class="hidden inline-flex items-center gap-1 rounded-xl bg-indigo-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-indigo-700 cursor-pointer">
+            <i data-lucide="pencil" class="h-3.5 w-3.5"></i> Edit Lengkap
+          </button>
+          <button type="button" onclick="closeModal('rsvDetailViewModal')" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 5: TAMBAH / EDIT UNIT                                               -->
+  <!-- ========================================================================= -->
+  <div id="unitModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 modal-backdrop p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 px-5 py-3.5">
+        <h3 id="unitModalTitle" class="text-sm font-bold text-slate-900 dark:text-white">Tambah Unit Baru</h3>
+        <button type="button" onclick="closeModal('unitModal')" class="rounded-lg p-1 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1">Kode Unit *</label>
+            <input type="text" id="umCodeUnit" placeholder="EX1818 / DT5097" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 font-bold uppercase text-slate-900 dark:text-white" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1">Plant</label>
+            <select id="umPlant" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 font-bold text-slate-900 dark:text-white">
+              <option value="PLANT 1">Plant 1 (MTBU 1)</option>
+              <option value="PLANT 2">Plant 2 (MTBU 2)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1">PS Type</label>
+            <input type="text" id="umPsType" placeholder="250 / 500" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-slate-900 dark:text-white" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1">Svc Time</label>
+            <input type="text" id="umTime" placeholder="07:00" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-slate-900 dark:text-white" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1">Cluster</label>
+            <select id="umCluster" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-2 font-semibold text-slate-900 dark:text-white">
+              <option value="MTBU">MTBU</option>
+              <option value="MTBS">MTBS</option>
+              <option value="TAL UTARA">TAL UTARA</option>
+              <option value="TSBC">TSBC</option>
+              <option value="SSE">SSE</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1">No. Reservasi PS Utama (Opsional)</label>
+          <input type="text" id="umPsRsvNo" placeholder="Contoh: 1894512" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 font-mono font-bold text-slate-900 dark:text-white" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1">Keterangan Unit (Opsional)</label>
+          <input type="text" id="umKet" placeholder="Contoh: TIDAK MASUK DPS / REPLAN" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-slate-900 dark:text-white" />
+        </div>
+      </div>
+      <div class="flex items-center justify-between border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 px-5 py-3">
+        <button type="button" id="umDeleteBtn" onclick="triggerDeleteFromUnitModal()" class="hidden inline-flex items-center gap-1 rounded-xl border border-rose-200 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-950/40 px-3 py-1.5 text-xs font-bold text-rose-700 dark:text-rose-300 hover:bg-rose-100 cursor-pointer">
+          <i data-lucide="trash-2" class="h-3.5 w-3.5"></i> Hapus Unit
+        </button>
+        <div class="flex gap-2 ml-auto">
+          <button type="button" onclick="closeModal('unitModal')" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">Batal</button>
+          <button type="button" onclick="saveUnitModal()" class="rounded-xl bg-indigo-600 px-4 py-1.5 text-xs font-bold text-white hover:bg-indigo-700 cursor-pointer">Simpan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 6: KETERANGAN UNIT                                                  -->
+  <!-- ========================================================================= -->
+  <div id="ketModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 modal-backdrop p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 px-5 py-3.5">
+        <h3 id="ketModalTitle" class="text-sm font-bold text-slate-900 dark:text-white">Keterangan Unit</h3>
+        <button type="button" onclick="closeModal('ketModal')" class="rounded-lg p-1 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <input type="text" id="ketInput" placeholder="Contoh: TIDAK MASUK DPS / REPLAN" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs text-slate-900 dark:text-white" />
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="document.getElementById('ketInput').value='TIDAK MASUK DPS'" class="rounded-lg bg-rose-50 dark:bg-rose-950/40 px-2 py-1 text-[10px] font-bold text-rose-700 dark:text-rose-300 cursor-pointer">TIDAK MASUK DPS</button>
+          <button type="button" onclick="document.getElementById('ketInput').value='REPLAN'" class="rounded-lg bg-amber-50 dark:bg-amber-950/40 px-2 py-1 text-[10px] font-bold text-amber-800 dark:text-amber-300 cursor-pointer">REPLAN</button>
+          <button type="button" onclick="document.getElementById('ketInput').value=''" class="rounded-lg bg-slate-100 dark:bg-slate-800 px-2 py-1 text-[10px] font-bold text-slate-600 dark:text-slate-300 cursor-pointer">Kosongkan</button>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 px-5 py-3">
+        <button type="button" onclick="closeModal('ketModal')" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">Batal</button>
+        <button type="button" onclick="saveKetModal()" class="rounded-xl bg-indigo-600 px-4 py-1.5 text-xs font-bold text-white hover:bg-indigo-700 cursor-pointer">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 7: BUAT PLAN DATE BARU                                              -->
+  <!-- ========================================================================= -->
+  <div id="newPlanModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 modal-backdrop p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 px-5 py-3.5">
+        <h3 class="text-sm font-bold text-slate-900 dark:text-white">Buat Plan Date Baru</h3>
+        <button type="button" onclick="closeModal('newPlanModal')" class="rounded-lg p-1 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1">Tanggal Plan Date</label>
+          <input type="date" id="npDateInput" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 font-bold text-slate-900 dark:text-white" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1">Issued Date</label>
+          <input type="text" id="npIssuedInput" placeholder="27/11/2026" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-slate-900 dark:text-white" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 px-5 py-3">
+        <button type="button" onclick="closeModal('newPlanModal')" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">Batal</button>
+        <button type="button" onclick="createNewPlanDate()" class="rounded-xl bg-indigo-600 px-4 py-1.5 text-xs font-bold text-white hover:bg-indigo-700 cursor-pointer">Buat Plan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 8: VALIDASI DIGITAL SIGN-OFF                                        -->
+  <!-- ========================================================================= -->
+  <div id="approvalModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 modal-backdrop p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 px-5 py-3.5">
+        <h3 id="apModalTitle" class="text-sm font-bold text-slate-900 dark:text-white">Validasi Sign-Off</h3>
+        <button type="button" onclick="closeModal('approvalModal')" class="rounded-lg p-1 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1">Nama Penanggung Jawab</label>
+          <input type="text" id="apNameInput" placeholder="Contoh: ADITYA BAGUS" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 font-bold uppercase text-slate-900 dark:text-white" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1">Jabatan / Role</label>
+          <input type="text" id="apRoleInput" placeholder="[ COP SHIFT 1 ]" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-slate-900 dark:text-white" />
+        </div>
+        <label class="inline-flex items-center gap-2 cursor-pointer pt-1">
+          <input type="checkbox" id="apSignedCheck" class="h-4 w-4 rounded border-slate-300 text-emerald-600" />
+          <span class="font-bold text-emerald-700 dark:text-emerald-300">Tandai Sudah Validasi (SIGNED)</span>
+        </label>
+      </div>
+      <div class="flex justify-end gap-2 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 px-5 py-3">
+        <button type="button" onclick="closeModal('approvalModal')" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">Batal</button>
+        <button type="button" onclick="saveApprovalModal()" class="rounded-xl bg-emerald-600 px-4 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 cursor-pointer">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 9: KONFIRMASI HAPUS UNIT                                            -->
+  <!-- ========================================================================= -->
+  <div id="deleteConfirmModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 modal-backdrop p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+      <div class="p-5 space-y-3 text-xs">
+        <div class="flex items-center gap-2.5 text-rose-600 dark:text-rose-400">
+          <i data-lucide="alert-triangle" class="h-5 w-5 shrink-0"></i>
+          <h3 class="text-sm font-bold">Konfirmasi Hapus Unit</h3>
+        </div>
+        <p id="deleteConfirmText" class="text-slate-600 dark:text-slate-300">Apakah Anda yakin ingin menghapus unit ini?</p>
+      </div>
+      <div class="flex justify-end gap-2 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 px-5 py-3">
+        <button type="button" onclick="closeModal('deleteConfirmModal')" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">Batal</button>
+        <button type="button" onclick="confirmDeleteUnit()" class="rounded-xl bg-rose-600 px-4 py-1.5 text-xs font-bold text-white hover:bg-rose-700 cursor-pointer">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 10: RESET / HAPUS PER TANGGAL                                       -->
+  <!-- ========================================================================= -->
+  <div id="resetPlanModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 modal-backdrop p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 bg-rose-50/70 dark:bg-rose-950/40 px-5 py-3.5">
+        <div class="flex items-center gap-2 text-rose-700 dark:text-rose-300">
+          <i data-lucide="trash-2" class="h-4 w-4"></i>
+          <h3 class="text-sm font-bold">Reset / Hapus Data Tanggal</h3>
+        </div>
+        <button type="button" onclick="closeModal('resetPlanModal')" class="rounded-lg p-1 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <p class="text-slate-600 dark:text-slate-300">Pilih tindakan untuk jadwal tanggal <b id="resetPlanDateLabel" class="text-slate-900 dark:text-white">-</b>:</p>
+        <button type="button" onclick="executeResetUnitsOnly()" class="w-full rounded-xl border border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-950/30 p-3 text-left hover:bg-amber-100/70 cursor-pointer">
+          <div class="font-bold text-amber-900 dark:text-amber-300">1. Kosongkan Semua Unit Saja (Bisa di-Undo)</div>
+          <div class="text-[11px] text-amber-700 dark:text-amber-200/80 mt-0.5">Tanggal tetap ada di histori, hanya daftar unit yang dikosongkan.</div>
+        </button>
+        <button type="button" onclick="executeDeleteEntirePlanDate()" class="w-full rounded-xl border border-rose-300 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-950/30 p-3 text-left hover:bg-rose-100/70 cursor-pointer">
+          <div class="font-bold text-rose-800 dark:text-rose-300">2. Hapus Permanen Plan Date Ini</div>
+          <div class="text-[11px] text-rose-700 dark:text-rose-200/80 mt-0.5">Menghapus tanggal ini dari daftar lokal dan database Cloud.</div>
+        </button>
+      </div>
+      <div class="flex justify-end border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 px-5 py-3">
+        <button type="button" onclick="closeModal('resetPlanModal')" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">Batal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
   <!-- MODAL 10A: LOGIN USER ADMIN                                               -->
   <!-- ========================================================================= -->
   <div id="adminLoginModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 modal-backdrop p-4">
