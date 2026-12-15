@@ -279,6 +279,9 @@
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button type="button" onclick="openUploadModal('compare')" class="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-3 py-1.5 text-xs font-bold text-white hover:bg-amber-600 shadow-xs cursor-pointer" title="Bandingkan PDF DPS dengan Excel Manual (Anti-Duplikat)">
+          <i data-lucide="git-compare" class="h-3.5 w-3.5"></i> Compare PDF vs Excel
+        </button>
         <button type="button" onclick="openUploadModal('pdf')" class="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 dark:border-indigo-500/40 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-bold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-500/20 cursor-pointer">
           <i data-lucide="file-text" class="h-3.5 w-3.5"></i> PDF DPS
         </button>
@@ -476,6 +479,7 @@
           <select id="statusFilter" onchange="renderAll()" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:border-indigo-400 focus:outline-none cursor-pointer">
             <option value="ALL">Semua Status</option>
             <option value="BP">Belum Cek</option>
+            <option value="SUDAH CEK">Sudah Cek</option>
             <option value="ITEM KOSONG">Item Kosong (Shortage)</option>
             <option value="PARTS SM">Parts SM</option>
             <option value="SUDAH SUPPLY">Sudah Supply</option>
@@ -555,8 +559,8 @@
             <i data-lucide="upload" class="h-5 w-5"></i>
           </span>
           <div>
-            <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Import Data DPS H-1 (PDF / Excel / Paste)</h3>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400">Otomatis memisahkan Plant 1 (MTBU 1) &amp; Plant 2 (MTBU 2) beserta nomor reservasi PS &amp; BCS.</p>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Upload / Compare Data DPS H-1</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Import dari PDF DPS, Excel (.xlsx/.xlsb), Paste Cepat, atau Compare PDF vs Excel.</p>
           </div>
         </div>
         <button type="button" onclick="closeModal('uploadModal')" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-700 hover:text-slate-700 dark:hover:text-white cursor-pointer">
@@ -564,10 +568,13 @@
         </button>
       </div>
 
-      <div class="flex border-b border-slate-200 dark:border-slate-800 px-5 pt-2 gap-4 text-xs font-bold">
+      <div class="flex flex-wrap border-b border-slate-200 dark:border-slate-800 px-5 pt-2 gap-4 text-xs font-bold">
         <button type="button" onclick="switchUploadTab('pdf')" data-upload-tab="pdf" class="upload-tab-btn pb-2.5 border-b-2 cursor-pointer">1. Upload PDF DPS</button>
         <button type="button" onclick="switchUploadTab('excel')" data-upload-tab="excel" class="upload-tab-btn pb-2.5 border-b-2 cursor-pointer">2. Upload Excel (.xlsx)</button>
         <button type="button" onclick="switchUploadTab('paste')" data-upload-tab="paste" class="upload-tab-btn pb-2.5 border-b-2 cursor-pointer">3. Paste Cepat</button>
+        <button type="button" onclick="switchUploadTab('compare')" data-upload-tab="compare" class="upload-tab-btn pb-2.5 border-b-2 cursor-pointer inline-flex items-center gap-1">
+          <i data-lucide="git-compare" class="h-3.5 w-3.5"></i> 4. Compare PDF vs Excel
+        </button>
       </div>
 
       <div class="flex-1 overflow-y-auto p-5 space-y-4 text-xs">
@@ -600,10 +607,14 @@
         <div id="uploadTabExcel" class="hidden space-y-3">
           <label id="excelDropzone" class="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-emerald-300 dark:border-emerald-500/40 bg-emerald-50/40 dark:bg-emerald-950/20 p-6 text-center cursor-pointer hover:bg-emerald-50/80 dark:hover:bg-emerald-950/40 transition-colors">
             <i data-lucide="file-spreadsheet" class="h-8 w-8 text-emerald-500 mb-2"></i>
-            <span class="text-xs font-bold text-slate-800 dark:text-slate-100">Klik untuk pilih File Excel (.xlsx / .xls) atau tarik ke sini</span>
+            <span class="text-xs font-bold text-slate-800 dark:text-slate-100">Klik untuk pilih File Excel (.xlsx / .xls / .xlsb) atau tarik ke sini</span>
             <span class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Membaca format APL MTBU Plant 1 &amp; Plant 2 (PS, BCS, Tambahan, Keterangan)</span>
-            <input type="file" accept=".xlsx,.xls" class="hidden" onchange="handleExcelFileSelect(this.files[0])" />
+            <input type="file" accept=".xlsx,.xls,.xlsb" class="hidden" onchange="handleExcelFileSelect(this.files[0])" />
           </label>
+          <div id="excelSheetSelectWrap" class="hidden flex flex-wrap items-center gap-2 rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50/50 dark:bg-emerald-950/25 px-3.5 py-2.5">
+            <label for="excelSheetSelect" class="text-xs font-bold text-emerald-800 dark:text-emerald-300 whitespace-nowrap">Pilih Sheet Excel:</label>
+            <select id="excelSheetSelect" onchange="onExcelSheetChange(this.value)" class="flex-1 min-w-[180px] rounded-lg border border-emerald-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs font-bold text-slate-900 dark:text-white"></select>
+          </div>
           <div id="excelParseStatus" class="hidden rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50/60 dark:bg-emerald-950/30 px-3.5 py-2.5 text-xs font-semibold text-emerald-800 dark:text-emerald-200"></div>
         </div>
 
@@ -616,6 +627,61 @@
               <i data-lucide="sparkles" class="h-3.5 w-3.5"></i> Proses Teks Paste
             </button>
           </div>
+        </div>
+
+        <!-- TAB COMPARE PDF VS EXCEL -->
+        <div id="uploadTabCompare" class="hidden space-y-3.5">
+          <div class="rounded-xl border border-amber-200 dark:border-amber-500/30 bg-amber-50/60 dark:bg-amber-950/25 px-3.5 py-2.5 text-[11px] text-amber-900 dark:text-amber-200 space-y-0.5">
+            <div class="font-bold">Cara Kerja Compare PDF vs Excel (Anti-Duplikasi):</div>
+            <p>• Reservasi yang <b>ada di PDF dan ada di Excel</b> otomatis memakai status dari Excel (ADA, SPB OK, SUDAH SUPPLY, PARTS SM, dll) — <b>tidak terduplikasi</b>.</p>
+            <p>• Reservasi yang <b>ada di PDF tetapi belum ada di Excel</b> otomatis diberi status <b>Belum Cek</b> agar langsung terlihat kekurangannya.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <!-- Picker 1: PDF -->
+            <div class="rounded-2xl border border-indigo-200 dark:border-indigo-500/35 bg-indigo-50/30 dark:bg-indigo-950/20 p-3.5 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-indigo-800 dark:text-indigo-300">1. File PDF DPS (Referensi Customer)</span>
+                <span id="cmpPdfBadge" class="rounded bg-slate-200 dark:bg-slate-800 px-2 py-0.5 text-[10px] font-bold text-slate-600 dark:text-slate-300">Belum dipilih</span>
+              </div>
+              <label class="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-indigo-300 dark:border-indigo-500/40 bg-white/80 dark:bg-slate-900/60 p-4 text-center cursor-pointer hover:bg-indigo-50/70 transition-colors">
+                <i data-lucide="file-text" class="h-6 w-6 text-indigo-500 mb-1"></i>
+                <span class="text-xs font-bold text-slate-800 dark:text-slate-100">Pilih File PDF DPS</span>
+                <span id="cmpPdfFileName" class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 truncate max-w-full">Format .pdf</span>
+                <input type="file" accept=".pdf" class="hidden" onchange="handleComparePdfSelect(this.files[0])" />
+              </label>
+            </div>
+
+            <!-- Picker 2: Excel -->
+            <div class="rounded-2xl border border-emerald-200 dark:border-emerald-500/35 bg-emerald-50/30 dark:bg-emerald-950/20 p-3.5 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-emerald-800 dark:text-emerald-300">2. File Excel Manual (APL Service)</span>
+                <span id="cmpExcelBadge" class="rounded bg-slate-200 dark:bg-slate-800 px-2 py-0.5 text-[10px] font-bold text-slate-600 dark:text-slate-300">Belum dipilih</span>
+              </div>
+              <label class="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-emerald-300 dark:border-emerald-500/40 bg-white/80 dark:bg-slate-900/60 p-4 text-center cursor-pointer hover:bg-emerald-50/70 transition-colors">
+                <i data-lucide="file-spreadsheet" class="h-6 w-6 text-emerald-500 mb-1"></i>
+                <span class="text-xs font-bold text-slate-800 dark:text-slate-100">Pilih File Excel (.xlsx / .xls / .xlsb)</span>
+                <span id="cmpExcelFileName" class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 truncate max-w-full">Format APL MTBU Plant 1 &amp; Plant 2</span>
+                <input type="file" accept=".xlsx,.xls,.xlsb" class="hidden" onchange="handleCompareExcelSelect(this.files[0])" />
+              </label>
+              <div id="cmpExcelSheetWrap" class="hidden pt-1">
+                <label for="cmpExcelSheetSelect" class="block text-[10px] font-bold text-emerald-800 dark:text-emerald-300 mb-1">Pilih Sheet Excel yang Dibandingkan:</label>
+                <select id="cmpExcelSheetSelect" onchange="onCompareExcelSheetChange(this.value)" class="w-full rounded-lg border border-emerald-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs font-bold text-slate-900 dark:text-white"></select>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" id="cmpIncludeExcelOnlyUnits" checked class="h-4 w-4 rounded border-slate-300 text-indigo-600" />
+              <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">Sertakan unit tambahan dari Excel (SSE / unit di luar PDF)</span>
+            </label>
+            <button type="button" id="runCompareBtn" onclick="runComparePdfVsExcel()" disabled class="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2 text-xs font-bold text-white hover:bg-amber-600 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-xs">
+              <i data-lucide="git-compare" class="h-3.5 w-3.5"></i> Proses Compare PDF vs Excel
+            </button>
+          </div>
+
+          <div id="compareSummaryBox" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
         </div>
 
         <!-- PREVIEW TABLE -->
@@ -676,6 +742,7 @@
           <div class="flex flex-wrap gap-1.5">
             <button type="button" onclick="selectQuickAddStatus('ADA', true)" data-qa-st="ADA_SPB" class="qa-status-btn rounded-lg border px-2.5 py-1.5 text-[11px] font-bold cursor-pointer">ADA [SPB OK]</button>
             <button type="button" onclick="selectQuickAddStatus('ADA', false)" data-qa-st="ADA" class="qa-status-btn rounded-lg border px-2.5 py-1.5 text-[11px] font-bold cursor-pointer">ADA</button>
+            <button type="button" onclick="selectQuickAddStatus('SUDAH CEK', false)" data-qa-st="SUDAH CEK" class="qa-status-btn rounded-lg border px-2.5 py-1.5 text-[11px] font-bold cursor-pointer">Sudah Cek</button>
             <button type="button" onclick="selectQuickAddStatus('SUDAH SUPPLY', true)" data-qa-st="SUPPLY" class="qa-status-btn rounded-lg border px-2.5 py-1.5 text-[11px] font-bold cursor-pointer">SUDAH SUPPLY</button>
             <button type="button" onclick="selectQuickAddStatus('PARTS SM', false)" data-qa-st="PARTS SM" class="qa-status-btn rounded-lg border px-2.5 py-1.5 text-[11px] font-bold cursor-pointer">PARTS SM</button>
             <button type="button" onclick="selectQuickAddStatus('BP', false)" data-qa-st="BP" class="qa-status-btn rounded-lg border px-2.5 py-1.5 text-[11px] font-bold cursor-pointer">Belum Cek</button>
@@ -730,6 +797,7 @@
               <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1">Status</label>
               <select id="qeStatus" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-bold text-slate-900 dark:text-white">
                 <option value="ADA">ADA</option>
+                <option value="SUDAH CEK">Sudah Cek</option>
                 <option value="SUDAH SUPPLY">SUDAH SUPPLY</option>
                 <option value="PARTS SM">PARTS SM</option>
                 <option value="BP">Belum Cek</option>
@@ -809,6 +877,7 @@
         <div class="flex flex-wrap items-center gap-1.5">
           <button type="button" onclick="quickUpdateRsvStatusFromDetail('ADA', false)" class="rounded-lg border border-cyan-300 dark:border-cyan-500/40 bg-cyan-50 dark:bg-cyan-500/15 px-2.5 py-1 text-[11px] font-bold text-cyan-800 dark:text-cyan-300 hover:bg-cyan-100 cursor-pointer">ADA</button>
           <button type="button" onclick="quickUpdateRsvStatusFromDetail('ADA', true)" class="rounded-lg border border-blue-300 dark:border-blue-500/40 bg-blue-50 dark:bg-blue-500/15 px-2.5 py-1 text-[11px] font-bold text-blue-800 dark:text-blue-300 hover:bg-blue-100 cursor-pointer">ADA [SPB OK]</button>
+          <button type="button" onclick="quickUpdateRsvStatusFromDetail('SUDAH CEK', false)" class="rounded-lg border border-teal-300 dark:border-teal-500/40 bg-teal-50 dark:bg-teal-500/15 px-2.5 py-1 text-[11px] font-bold text-teal-800 dark:text-teal-300 hover:bg-teal-100 cursor-pointer">Sudah Cek</button>
           <button type="button" onclick="quickUpdateRsvStatusFromDetail('SUDAH SUPPLY', true)" class="rounded-lg border border-emerald-300 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 cursor-pointer">SUDAH SUPPLY</button>
           <button type="button" onclick="quickUpdateRsvStatusFromDetail('PARTS SM', false)" class="rounded-lg border border-purple-300 dark:border-purple-500/40 bg-purple-50 dark:bg-purple-500/15 px-2.5 py-1 text-[11px] font-bold text-purple-800 dark:text-purple-300 hover:bg-purple-100 cursor-pointer">PARTS SM</button>
           <button type="button" onclick="quickUpdateRsvStatusFromDetail('BP', false)" class="rounded-lg border border-rose-300 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/15 px-2.5 py-1 text-[11px] font-bold text-rose-800 dark:text-rose-300 hover:bg-rose-100 cursor-pointer">Belum Cek</button>
@@ -817,6 +886,7 @@
 
       <div class="flex-1 overflow-y-auto p-5 space-y-4 text-xs">
         <div id="rdvMetaBox" class="hidden flex-wrap gap-2"></div>
+        <div id="rdvSupplySheetContainer" class="space-y-2.5"></div>
         <div id="rdvSheetContainer" class="space-y-2.5"></div>
         <div id="rdvItemsContainer" class="space-y-2.5"></div>
       </div>
@@ -826,8 +896,11 @@
           <button type="button" onclick="refreshRsvDetailFromSheet()" class="inline-flex items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer">
             <i data-lucide="refresh-cw" class="h-3.5 w-3.5 text-emerald-500"></i> Refresh Sheet
           </button>
+          <a id="rdvOpenSupplySheetBtn" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 rounded-xl border border-teal-200 dark:border-teal-500/40 bg-teal-50 dark:bg-teal-500/15 px-3 py-1.5 text-xs font-bold text-teal-700 dark:text-teal-300 hover:bg-teal-100">
+            <i data-lucide="truck" class="h-3.5 w-3.5"></i> Buka Data Postingan
+          </a>
           <a id="rdvOpenSheetBtn" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 rounded-xl border border-emerald-200 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-500/15 px-3 py-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100">
-            <i data-lucide="external-link" class="h-3.5 w-3.5"></i> Buka Spreadsheet
+            <i data-lucide="external-link" class="h-3.5 w-3.5"></i> Buka Sheet RSV
           </a>
           <a id="rdvDocLinkBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1 rounded-xl border border-sky-200 dark:border-sky-500/40 bg-sky-50 dark:bg-sky-500/15 px-3 py-1.5 text-xs font-bold text-sky-700 dark:text-sky-300 hover:bg-sky-100">
             <i data-lucide="file-text" class="h-3.5 w-3.5"></i> Buka Dokumen
@@ -872,15 +945,15 @@
         <div class="grid grid-cols-3 gap-2.5">
           <div>
             <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1">PS Type</label>
-            <input type="text" id="umPsType" placeholder="250 / 500" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-slate-900 dark:text-white" />
+            <input type="text" id="umPsType" placeholder="250 / 500" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 font-bold text-slate-900 dark:text-white" />
           </div>
           <div>
-            <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1">Svc Time</label>
+            <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1">Start Time</label>
             <input type="text" id="umTime" placeholder="07:00" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-slate-900 dark:text-white" />
           </div>
           <div>
             <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1">Cluster</label>
-            <select id="umCluster" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-2 font-semibold text-slate-900 dark:text-white">
+            <select id="umCluster" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-2 font-bold text-slate-900 dark:text-white">
               <option value="MTBU">MTBU</option>
               <option value="MTBS">MTBS</option>
               <option value="TAL UTARA">TAL UTARA</option>
@@ -890,12 +963,12 @@
           </div>
         </div>
         <div>
-          <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1">No. Reservasi PS Utama (Opsional)</label>
-          <input type="text" id="umPsRsvNo" placeholder="Contoh: 1894512" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 font-mono font-bold text-slate-900 dark:text-white" />
+          <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1">No. Reservasi PS (Opsional)</label>
+          <input type="text" id="umPsRsvNo" placeholder="1894512" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 font-mono font-bold text-slate-900 dark:text-white" />
         </div>
         <div>
-          <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1">Keterangan Unit (Opsional)</label>
-          <input type="text" id="umKet" placeholder="Contoh: TIDAK MASUK DPS / REPLAN" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-slate-900 dark:text-white" />
+          <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1">Keterangan (Opsional)</label>
+          <input type="text" id="umKet" placeholder="Contoh: SUDAH CEK / TIDAK MASUK DPS" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-slate-900 dark:text-white" />
         </div>
       </div>
       <div class="flex items-center justify-between border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 px-5 py-3">
@@ -920,11 +993,12 @@
         <button type="button" onclick="closeModal('ketModal')" class="rounded-lg p-1 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"><i data-lucide="x" class="h-4 w-4"></i></button>
       </div>
       <div class="p-5 space-y-3 text-xs">
-        <input type="text" id="ketInput" placeholder="Contoh: TIDAK MASUK DPS / REPLAN" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs text-slate-900 dark:text-white" />
+        <input type="text" id="ketInput" placeholder="Contoh: SUDAH CEK / TIDAK MASUK DPS / REPLAN" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs text-slate-900 dark:text-white" />
         <div class="flex flex-wrap gap-1.5">
-          <button type="button" onclick="document.getElementById('ketInput').value='TIDAK MASUK DPS'" class="rounded-lg bg-rose-50 dark:bg-rose-950/40 px-2 py-1 text-[10px] font-bold text-rose-700 dark:text-rose-300 cursor-pointer">TIDAK MASUK DPS</button>
-          <button type="button" onclick="document.getElementById('ketInput').value='REPLAN'" class="rounded-lg bg-amber-50 dark:bg-amber-950/40 px-2 py-1 text-[10px] font-bold text-amber-800 dark:text-amber-300 cursor-pointer">REPLAN</button>
-          <button type="button" onclick="document.getElementById('ketInput').value=''" class="rounded-lg bg-slate-100 dark:bg-slate-800 px-2 py-1 text-[10px] font-bold text-slate-600 dark:text-slate-300 cursor-pointer">Kosongkan</button>
+          <button type="button" onclick="document.getElementById('ketInput').value='SUDAH CEK'" class="rounded-lg bg-teal-50 dark:bg-teal-950/40 px-2.5 py-1 text-[10px] font-bold text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-500/40 cursor-pointer">SUDAH CEK</button>
+          <button type="button" onclick="document.getElementById('ketInput').value='TIDAK MASUK DPS'" class="rounded-lg bg-rose-50 dark:bg-rose-950/40 px-2.5 py-1 text-[10px] font-bold text-rose-700 dark:text-rose-300 cursor-pointer">TIDAK MASUK DPS</button>
+          <button type="button" onclick="document.getElementById('ketInput').value='REPLAN'" class="rounded-lg bg-amber-50 dark:bg-amber-950/40 px-2.5 py-1 text-[10px] font-bold text-amber-800 dark:text-amber-300 cursor-pointer">REPLAN</button>
+          <button type="button" onclick="document.getElementById('ketInput').value=''" class="rounded-lg bg-slate-100 dark:bg-slate-800 px-2.5 py-1 text-[10px] font-bold text-slate-600 dark:text-slate-300 cursor-pointer">Kosongkan</button>
         </div>
       </div>
       <div class="flex justify-end gap-2 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 px-5 py-3">
@@ -1250,6 +1324,28 @@
             <p class="text-[10px] text-slate-500 dark:text-slate-400">Hanya mengambil baris milik nomor reservasi yang diklik menggunakan Google Visualization Query (<code>where A = ...</code>). Pastikan akses berbagi spreadsheet minimal <b>Siapa saja yang memiliki link (Pelihat)</b>.</p>
           </div>
 
+          <div class="rounded-xl border border-teal-200/80 dark:border-teal-500/30 bg-teal-50/40 dark:bg-teal-950/20 p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-teal-800 dark:text-teal-300">Sumber Status Supply (Google Sheets — Data Postingan)</span>
+              <span class="rounded bg-teal-100 dark:bg-teal-500/20 px-2 py-0.5 text-[10px] font-bold text-teal-700 dark:text-teal-300">Key: A | Kolom: D, E, F, H, L</span>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Link / ID Google Spreadsheet Status Supply</label>
+              <input type="text" id="cfgSupplySheetUrl" placeholder="https://docs.google.com/spreadsheets/d/..." class="w-full rounded-xl border border-teal-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 font-mono text-[11px] text-slate-900 dark:text-white" />
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Nama Sheet</label>
+                <input type="text" id="cfgSupplySheetName" placeholder="Data Postingan" class="w-full rounded-xl border border-teal-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 font-mono text-xs font-bold text-slate-900 dark:text-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Kolom Kunci (Key)</label>
+                <input type="text" id="cfgSupplyKeyCol" placeholder="A" class="w-full rounded-xl border border-teal-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 font-mono text-xs font-bold uppercase text-slate-900 dark:text-white" />
+              </div>
+            </div>
+            <p class="text-[10px] text-slate-500 dark:text-slate-400">Menampilkan status supply dari kolom <b>D, E, F, H, dan L</b> secara langsung saat nomor reservasi diklik.</p>
+          </div>
+
           <div id="cloudTestMessage" class="hidden rounded-xl border px-3.5 py-2.5 text-xs font-medium"></div>
         </div>
 
@@ -1347,9 +1443,18 @@ function doPost(e) {
       keyCol: "A"
     };
 
+    // ==================== SUMBER STATUS SUPPLY (GOOGLE SHEET DATA POSTINGAN) ====================
+    const HARDCODED_SUPPLY_SHEET_CONFIG = {
+      spreadsheetUrl: "https://docs.google.com/spreadsheets/d/15Lak_DpoINbWYGCFjcnQM9m6Mtkn2xKkkv0QbzIZn1Y/edit?usp=sharing",
+      sheetName: "Data Postingan",
+      keyCol: "A",
+      displayCols: ["D", "E", "F", "H", "L"]
+    };
+
     const LOCAL_PLANS_KEY = "dps_mtbu_pro_plans_v3";
     const LOCAL_CLOUD_KEY = "dps_mtbu_pro_cloud_v3";
     const LOCAL_RSV_SHEET_KEY = "dps_mtbu_pro_rsv_sheet_v1";
+    const LOCAL_SUPPLY_SHEET_KEY = "dps_mtbu_pro_supply_sheet_v1";
     const LOCAL_THEME_KEY = "dps_mtbu_pro_theme_v3";
     const LOCAL_ADMIN_CREDS_KEY = "dps_mtbu_pro_admin_creds_v1";
     const LOCAL_ADMIN_SESSION_KEY = "dps_mtbu_pro_admin_session_v1";
@@ -1371,6 +1476,12 @@ function doPost(e) {
       cloudConfig: { ...HARDCODED_CLOUD_CONFIG },
       rsvSheetConfig: { ...HARDCODED_RSV_SHEET_CONFIG },
       rsvSheetCache: {},
+      supplySheetConfig: { ...HARDCODED_SUPPLY_SHEET_CONFIG },
+      supplySheetCache: {},
+      excelWorkbookCache: null,
+      comparePdfUnits: [],
+      compareExcelWorkbook: null,
+      compareExcelUnits: [],
       cloudOffline: false,
       offlineNotified: false,
       pendingSyncDates: new Set(),
@@ -1430,6 +1541,7 @@ function doPost(e) {
     function getStatusDisplayLabel(status) {
       const s = String(status || "BP").toUpperCase();
       if (s === "BP") return "Belum Cek";
+      if (s === "SUDAH CEK") return "Sudah Cek";
       return s;
     }
 
@@ -1926,11 +2038,14 @@ function doPost(e) {
           }
         }
       } catch {}
-    }
-
-    function savePlansToLocal() {
       try {
-        localStorage.setItem(LOCAL_PLANS_KEY, JSON.stringify(state.plans));
+        const savedSupply = localStorage.getItem(LOCAL_SUPPLY_SHEET_KEY);
+        if (savedSupply) {
+          const parsedSupply = JSON.parse(savedSupply);
+          if (parsedSupply && parsedSupply.spreadsheetUrl) {
+            state.supplySheetConfig = { ...HARDCODED_SUPPLY_SHEET_CONFIG, ...parsedSupply };
+          }
+        }
       } catch {}
     }
 
@@ -1948,344 +2063,14 @@ function doPost(e) {
       return false;
     }
 
-    async function initAppData() {
-      loadCloudConfig();
-      const hasLocal = loadPlansFromLocal();
-      if (!hasLocal) {
-        state.plans[DEFAULT_PLAN_DATE] = buildSeedPlan20261128();
-        savePlansToLocal();
-      }
-      const dates = Object.keys(state.plans).sort().reverse();
-      state.activeDate = (state.requestedDateFromUrl && state.plans[state.requestedDateFromUrl])
-        ? state.requestedDateFromUrl
-        : (dates[0] || DEFAULT_PLAN_DATE);
-      renderDateDropdown();
-      renderAll();
-
-      if (isPreviewSandbox()) {
-        state.cloudOffline = true;
-        setSyncBadge("offline", "Mode Preview (Lokal)");
-        return;
-      }
-
-      if (state.cloudConfig.provider === "local") {
-        setSyncBadge("offline", "Lokal Browser");
-        return;
-      }
-
-      await syncFromCloud(false);
-    }
-
-    window.syncFromCloud = async function (manual = false) {
-      if (state.cloudConfig.provider === "local") {
-        setSyncBadge("offline", "Lokal Browser");
-        if (manual) showToast("Mode Lokal aktif. Ubah ke Supabase di menu Cloud DB.", "info");
-        return;
-      }
-
-      if (isPreviewSandbox()) {
-        state.cloudOffline = true;
-        setSyncBadge("offline", "Mode Preview (Lokal)");
-        if (manual) showToast("Preview membatasi koneksi keluar. Koneksi aktif penuh saat dibuka di GitHub Pages.", "warning");
-        return;
-      }
-
-      setSyncBadge("syncing", "Menyinkronkan...");
+    function savePlansToLocal() {
       try {
-        if (state.cloudConfig.provider === "supabase") {
-          const base = getCleanSupabaseUrl(state.cloudConfig.supabaseUrl);
-          const key = state.cloudConfig.supabaseKey;
-          if (!base || !key) throw new Error("URL atau API Key Supabase belum diisi.");
-
-          if (state.pendingSyncDates.size > 0) {
-            for (const dt of Array.from(state.pendingSyncDates)) {
-              if (state.plans[dt]) await pushPlanToSupabase(state.plans[dt]);
-              state.pendingSyncDates.delete(dt);
-            }
-          }
-
-          const res = await fetchWithTimeout(`${base}/rest/v1/dps_plans?select=plan_date,data&order=plan_date.desc`, {
-            method: "GET",
-            headers: buildSupabaseHeaders(key)
-          });
-
-          if (!res.ok) {
-            const errTxt = await res.text().catch(() => "");
-            throw new Error(`HTTP ${res.status}${errTxt ? " — " + errTxt.slice(0, 120) : ""}`);
-          }
-
-          const rows = await res.json();
-          if (Array.isArray(rows) && rows.length > 0) {
-            const merged = {};
-            rows.forEach((row) => {
-              if (row && row.plan_date && row.data) merged[row.plan_date] = row.data;
-            });
-            state.plans = merged;
-            savePlansToLocal();
-          } else {
-            const seed = state.plans[state.activeDate] || buildSeedPlan20261128();
-            state.plans[seed.planDate] = seed;
-            await pushPlanToSupabase(seed);
-          }
-
-          state.cloudOffline = false;
-          setSyncBadge("online", "Supabase Online");
-          const dates = Object.keys(state.plans).sort().reverse();
-          if (state.requestedDateFromUrl && state.plans[state.requestedDateFromUrl]) {
-            state.activeDate = state.requestedDateFromUrl;
-          } else if (!state.plans[state.activeDate]) {
-            state.activeDate = dates[0] || DEFAULT_PLAN_DATE;
-          }
-          renderDateDropdown();
-          renderAll();
-          if (manual) showToast(`Sinkronisasi Supabase berhasil (${dates.length} tanggal histori).`, "success");
-        } else if (state.cloudConfig.provider === "gsheets") {
-          const url = state.cloudConfig.gsheetsUrl;
-          if (!url) throw new Error("URL Apps Script Google Sheets belum diisi.");
-          const res = await fetchWithTimeout(url, { method: "GET" });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const json = await res.json();
-          if (json && Array.isArray(json.plans) && json.plans.length > 0) {
-            const merged = {};
-            json.plans.forEach((p) => { if (p && p.planDate) merged[p.planDate] = p; });
-            state.plans = merged;
-            savePlansToLocal();
-          }
-          state.cloudOffline = false;
-          setSyncBadge("online", "Google Sheets Online");
-          const dates = Object.keys(state.plans).sort().reverse();
-          if (!state.plans[state.activeDate]) state.activeDate = dates[0] || DEFAULT_PLAN_DATE;
-          renderDateDropdown();
-          renderAll();
-          if (manual) showToast("Sinkronisasi Google Sheets berhasil!", "success");
-        }
+        localStorage.setItem(LOCAL_PLANS_KEY, JSON.stringify(state.plans));
       } catch (err) {
-        console.warn("Cloud sync error:", err);
-        state.cloudOffline = true;
-        setSyncBadge("error", "Offline (Tersimpan Lokal)");
-        if (manual) showToast(`Gagal terhubung ke Cloud: ${err.message}`, "error");
-      }
-    };
-
-    async function pushPlanToSupabase(plan) {
-      const base = getCleanSupabaseUrl(state.cloudConfig.supabaseUrl);
-      const key = state.cloudConfig.supabaseKey;
-      const res = await fetchWithTimeout(`${base}/rest/v1/dps_plans?on_conflict=plan_date`, {
-        method: "POST",
-        headers: { ...buildSupabaseHeaders(key), "Prefer": "resolution=merge-duplicates,return=minimal" },
-        body: JSON.stringify({
-          plan_date: plan.planDate,
-          issued_date: plan.issuedDate || "",
-          updated_at: new Date().toISOString(),
-          data: plan
-        })
-      });
-      if (!res.ok) throw new Error(`Supabase save HTTP ${res.status}`);
-    }
-
-    async function persistPlan(plan) {
-      if (!plan || !plan.planDate) return;
-      state.plans[plan.planDate] = plan;
-      savePlansToLocal();
-
-      if (state.cloudConfig.provider === "local" || isPreviewSandbox() || state.cloudOffline) {
-        state.pendingSyncDates.add(plan.planDate);
-        return;
-      }
-
-      setSyncBadge("syncing", "Menyimpan...");
-      try {
-        if (state.cloudConfig.provider === "supabase") {
-          await pushPlanToSupabase(plan);
-          setSyncBadge("online", "Supabase Online");
-        } else if (state.cloudConfig.provider === "gsheets" && state.cloudConfig.gsheetsUrl) {
-          await fetchWithTimeout(state.cloudConfig.gsheetsUrl, {
-            method: "POST",
-            body: JSON.stringify({ action: "upsert", plan })
-          });
-          setSyncBadge("online", "Google Sheets Online");
-        }
-        state.pendingSyncDates.delete(plan.planDate);
-      } catch (err) {
-        console.warn("Persist cloud failed, saved locally:", err);
-        state.pendingSyncDates.add(plan.planDate);
-        state.cloudOffline = true;
-        setSyncBadge("offline", "Tersimpan Lokal");
+        console.warn("Gagal menyimpan ke localStorage:", err);
       }
     }
 
-    async function deletePlanFromCloud(planDate) {
-      if (state.cloudConfig.provider === "local" || isPreviewSandbox() || state.cloudOffline) return;
-      try {
-        if (state.cloudConfig.provider === "supabase") {
-          const base = getCleanSupabaseUrl(state.cloudConfig.supabaseUrl);
-          const key = state.cloudConfig.supabaseKey;
-          await fetchWithTimeout(`${base}/rest/v1/dps_plans?plan_date=eq.${encodeURIComponent(planDate)}`, {
-            method: "DELETE",
-            headers: buildSupabaseHeaders(key)
-          });
-        } else if (state.cloudConfig.provider === "gsheets" && state.cloudConfig.gsheetsUrl) {
-          await fetchWithTimeout(state.cloudConfig.gsheetsUrl, {
-            method: "POST",
-            body: JSON.stringify({ action: "delete", planDate })
-          });
-        }
-      } catch (err) {
-        console.warn("Delete cloud failed:", err);
-      }
-    }
-
-    // ==================== GOOGLE SHEET RSV LIVE DETAIL FETCHER ====================
-    function extractSpreadsheetId(urlOrId) {
-      const s = String(urlOrId || "").trim();
-      const m = s.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
-      return m ? m[1] : s;
-    }
-
-    function parseGvizResponseText(text) {
-      const start = text.indexOf("{");
-      const end = text.lastIndexOf("}");
-      if (start === -1 || end === -1 || end <= start) {
-        throw new Error("Respons bukan format Google Sheets JSON (pastikan link dibagikan ke Siapa saja / Viewer).");
-      }
-      return JSON.parse(text.slice(start, end + 1));
-    }
-
-    function buildGvizQueryUrl(spreadsheetId, sheetName, tqQuery) {
-      return `https://docs.google.com/spreadsheets/d/${encodeURIComponent(spreadsheetId)}/gviz/tq?sheet=${encodeURIComponent(sheetName)}&headers=1&tq=${encodeURIComponent(tqQuery)}`;
-    }
-
-    async function runGvizQuery(spreadsheetId, sheetName, tqQuery) {
-      const url = buildGvizQueryUrl(spreadsheetId, sheetName, tqQuery);
-      const res = await fetchWithTimeout(url, { method: "GET" }, 10000);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const txt = await res.text();
-      return parseGvizResponseText(txt);
-    }
-
-    function formatGvizCell(cell) {
-      if (!cell) return "";
-      if (cell.f !== undefined && cell.f !== null && String(cell.f).trim() !== "") return String(cell.f).trim();
-      if (cell.v === undefined || cell.v === null) return "";
-      return String(cell.v).trim();
-    }
-
-    async function fetchRsvDetailFromGoogleSheet(rsvNo, forceRefresh = false) {
-      const rawKey = String(rsvNo || "").trim();
-      const cleanKey = rawKey.replace(/^0+/, "") || rawKey;
-      const cfg = state.rsvSheetConfig || HARDCODED_RSV_SHEET_CONFIG;
-      const spreadsheetId = extractSpreadsheetId(cfg.spreadsheetUrl);
-      const sheetName = (cfg.sheetName || "RSV").trim();
-      const keyCol = (cfg.keyCol || "A").trim().toUpperCase().replace(/[^A-Z]/g, "") || "A";
-      const cacheKey = `${spreadsheetId}|${sheetName}|${keyCol}|${cleanKey}`;
-
-      if (!forceRefresh && state.rsvSheetCache[cacheKey]) return state.rsvSheetCache[cacheKey];
-      if (!spreadsheetId) throw new Error("ID Spreadsheet belum diatur.");
-
-      const safeClean = cleanKey.replace(/'/g, "\\'");
-      const safeRaw = rawKey.replace(/'/g, "\\'");
-      const strQuery = safeRaw !== safeClean
-        ? `select * where ${keyCol} = '${safeClean}' or ${keyCol} = '${safeRaw}'`
-        : `select * where ${keyCol} = '${safeClean}'`;
-
-      let parsed = await runGvizQuery(spreadsheetId, sheetName, strQuery);
-
-      const isErrOrEmpty = !parsed || parsed.status === "error" || !(parsed.table?.rows?.length > 0);
-      if (isErrOrEmpty && /^\d+$/.test(cleanKey)) {
-        try {
-          const numParsed = await runGvizQuery(spreadsheetId, sheetName, `select * where ${keyCol} = ${Number(cleanKey)}`);
-          if (numParsed && numParsed.status !== "error" && numParsed.table?.rows?.length > 0) parsed = numParsed;
-        } catch {}
-      }
-
-      if (!parsed || parsed.status === "error") {
-        const msg = parsed?.errors?.[0]?.detailed_message || parsed?.errors?.[0]?.message || "Query ke Sheet RSV gagal.";
-        throw new Error(msg);
-      }
-
-      const cols = (parsed.table?.cols || []).map((c, idx) => ({
-        id: c.id || String.fromCharCode(65 + idx),
-        label: (c.label || c.id || `Kolom ${idx + 1}`).trim()
-      }));
-      const keyColIdx = Math.max(0, cols.findIndex((c) => c.id.toUpperCase() === keyCol));
-      const rows = (parsed.table?.rows || [])
-        .map((r) => (r.c || []).map((cell) => formatGvizCell(cell)))
-        .filter((arr) => arr.some((v) => v !== ""));
-
-      const result = {
-        spreadsheetId, sheetName, keyCol, keyColIdx, cols, rows,
-        fetchedAt: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
-      };
-      state.rsvSheetCache[cacheKey] = result;
-      return result;
-    }
-
-    // ==================== CLOUD MODAL ====================
-    window.openCloudModal = function () {
-      state.pendingCloudProvider = state.cloudConfig.provider || "supabase";
-      document.getElementById("cfgSupabaseUrl").value = state.cloudConfig.supabaseUrl || "";
-      document.getElementById("cfgSupabaseKey").value = state.cloudConfig.supabaseKey || "";
-      document.getElementById("cfgGsheetsUrl").value = state.cloudConfig.gsheetsUrl || "";
-      document.getElementById("cfgRsvSheetUrl").value = state.rsvSheetConfig?.spreadsheetUrl || HARDCODED_RSV_SHEET_CONFIG.spreadsheetUrl;
-      document.getElementById("cfgRsvSheetName").value = state.rsvSheetConfig?.sheetName || "RSV";
-      document.getElementById("cfgRsvKeyCol").value = state.rsvSheetConfig?.keyCol || "A";
-      document.getElementById("cloudTestMessage").classList.add("hidden");
-      switchCloudTab("connect");
-      selectCloudProvider(state.pendingCloudProvider);
-      openModal("cloudModal");
-    };
-
-    window.switchCloudTab = function (tab) {
-      document.querySelectorAll(".cloud-tab-btn").forEach((b) => {
-        const active = b.dataset.cloudTab === tab;
-        b.className = `cloud-tab-btn pb-2.5 border-b-2 cursor-pointer ${active ? "border-indigo-600 text-indigo-600 dark:text-indigo-400" : "border-transparent text-slate-500"}`;
-      });
-      document.getElementById("cloudTabConnect").classList.toggle("hidden", tab !== "connect");
-      document.getElementById("cloudTabSupabase").classList.toggle("hidden", tab !== "supabase");
-      document.getElementById("cloudTabGsheets").classList.toggle("hidden", tab !== "gsheets");
-    };
-
-    window.selectCloudProvider = function (prov) {
-      state.pendingCloudProvider = prov;
-      document.querySelectorAll(".cloud-prov-btn").forEach((b) => {
-        const active = b.dataset.providerOpt === prov;
-        b.className = `cloud-prov-btn rounded-xl border p-3 text-left cursor-pointer ${
-          active
-            ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-500/20 text-indigo-800 dark:text-indigo-200 ring-2 ring-indigo-200 dark:ring-indigo-500/30"
-            : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300"
-        }`;
-      });
-      document.getElementById("cfgSupabaseFields").classList.toggle("hidden", prov !== "supabase");
-      document.getElementById("cfgGsheetsFields").classList.toggle("hidden", prov !== "gsheets");
-    };
-
-    window.saveAndConnectCloud = async function () {
-      const prov = state.pendingCloudProvider;
-      const newCfg = {
-        provider: prov,
-        supabaseUrl: getCleanSupabaseUrl(document.getElementById("cfgSupabaseUrl").value),
-        supabaseKey: document.getElementById("cfgSupabaseKey").value.trim(),
-        gsheetsUrl: document.getElementById("cfgGsheetsUrl").value.trim()
-      };
-      state.cloudConfig = newCfg;
-
-      const newSheetCfg = {
-        spreadsheetUrl: document.getElementById("cfgRsvSheetUrl").value.trim() || HARDCODED_RSV_SHEET_CONFIG.spreadsheetUrl,
-        sheetName: document.getElementById("cfgRsvSheetName").value.trim() || "RSV",
-        keyCol: document.getElementById("cfgRsvKeyCol").value.trim().toUpperCase().replace(/[^A-Z]/g, "") || "A"
-      };
-      state.rsvSheetConfig = newSheetCfg;
-      state.rsvSheetCache = {};
-
-      try {
-        localStorage.setItem(LOCAL_CLOUD_KEY, JSON.stringify(newCfg));
-        localStorage.setItem(LOCAL_RSV_SHEET_KEY, JSON.stringify(newSheetCfg));
-      } catch {}
-      closeModal("cloudModal");
-      await syncFromCloud(true);
-    };
-
-    // ==================== PLAN DATE & FILTERS ====================
     function getActivePlan() {
       if (!state.plans[state.activeDate]) {
         const dates = Object.keys(state.plans).sort().reverse();
@@ -2305,84 +2090,400 @@ function doPost(e) {
       const dates = Object.keys(state.plans).sort().reverse();
       sel.innerHTML = dates
         .map((dt) => {
-          const cnt = (state.plans[dt]?.units || []).length;
-          return `<option value="${dt}" ${dt === state.activeDate ? "selected" : ""}>${formatIndonesianDate(dt)} (${cnt} unit)</option>`;
+          const count = (state.plans[dt]?.units || []).length;
+          return `<option value="${escapeHtml(dt)}" ${dt === state.activeDate ? "selected" : ""}>${formatIndonesianDate(dt)} (${count} unit)</option>`;
         })
         .join("");
     }
 
     window.switchPlanDate = function (dt) {
-      if (!state.plans[dt]) return;
+      if (!dt || !state.plans[dt]) return;
       state.activeDate = dt;
       renderAll();
     };
 
-    window.openNewPlanModal = function () {
-      const today = new Date().toISOString().slice(0, 10);
-      document.getElementById("npDateInput").value = today;
-      document.getElementById("npIssuedInput").value = new Date().toLocaleDateString("id-ID");
-      openModal("newPlanModal");
-    };
-
-    window.createNewPlanDate = async function () {
-      const dt = document.getElementById("npDateInput").value;
-      const issued = document.getElementById("npIssuedInput").value.trim() || new Date().toLocaleDateString("id-ID");
-      if (!dt) { showToast("Pilih tanggal Plan Date terlebih dahulu.", "warning"); return; }
-      if (!state.plans[dt]) {
-        state.plans[dt] = { planDate: dt, issuedDate: issued, approvals: createDefaultApprovals(), units: [] };
-        await persistPlan(state.plans[dt]);
+    async function initAppData() {
+      loadCloudConfig();
+      const hasLocal = loadPlansFromLocal();
+      if (!hasLocal) {
+        state.plans[DEFAULT_PLAN_DATE] = buildSeedPlan20261128();
+        savePlansToLocal();
       }
-      state.activeDate = dt;
+
+      if (state.requestedDateFromUrl && state.plans[state.requestedDateFromUrl]) {
+        state.activeDate = state.requestedDateFromUrl;
+      } else {
+        const dates = Object.keys(state.plans).sort().reverse();
+        if (dates.length > 0) state.activeDate = dates[0];
+      }
+
       renderDateDropdown();
       renderAll();
-      closeModal("newPlanModal");
-      showToast(`Plan Date ${formatIndonesianDate(dt)} siap digunakan.`, "success");
-    };
 
-    window.setPlantFilter = function (p) {
-      state.plantFilter = p;
-      renderAll();
-    };
-
-    window.quickFilterStatus = function (st) {
-      const sel = document.getElementById("statusFilter");
-      if (sel) sel.value = sel.value === st ? "ALL" : st;
-      renderAll();
-    };
-
-    window.toggleSearchScope = function () {
-      state.searchAllDates = !state.searchAllDates;
-      updateSearchScopeUI();
-      renderAll();
-    };
-
-    function updateSearchScopeUI() {
-      const btn = document.getElementById("searchScopeToggle");
-      const lbl = document.getElementById("searchScopeLabel");
-      if (!btn || !lbl) return;
-      lbl.textContent = state.searchAllDates ? "Semua Tanggal" : "Tanggal Ini";
-      btn.className = state.searchAllDates
-        ? "inline-flex items-center gap-1.5 rounded-xl border border-indigo-300 dark:border-indigo-500/50 bg-indigo-50 dark:bg-indigo-500/20 px-3 py-2.5 text-xs font-bold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 transition-all cursor-pointer"
-        : "inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 transition-all cursor-pointer";
+      if (state.cloudConfig.provider !== "local") {
+        if (isPreviewSandbox()) {
+          state.cloudOffline = true;
+          setSyncBadge("offline", "Mode Preview (Lokal)");
+        } else {
+          await syncFromCloud(false);
+        }
+      } else {
+        setSyncBadge("offline", "Mode Lokal Browser");
+      }
     }
 
-    window.resetFilters = function () {
-      document.getElementById("searchInput").value = "";
-      document.getElementById("statusFilter").value = "ALL";
-      document.getElementById("clusterFilter").value = "ALL";
-      state.plantFilter = "ALL";
-      renderAll();
+    async function flushPendingSyncs() {
+      if (state.cloudConfig.provider === "local" || state.cloudOffline || state.pendingSyncDates.size === 0) return;
+      const dates = Array.from(state.pendingSyncDates);
+      for (const dt of dates) {
+        const plan = state.plans[dt];
+        if (plan) {
+          const ok = await pushPlanToCloud(plan);
+          if (ok) state.pendingSyncDates.delete(dt);
+        } else {
+          state.pendingSyncDates.delete(dt);
+        }
+      }
+    }
+
+    async function pushPlanToCloud(plan) {
+      const cfg = state.cloudConfig;
+      if (!cfg || cfg.provider === "local") return true;
+      if (isPreviewSandbox()) {
+        state.cloudOffline = true;
+        state.pendingSyncDates.add(plan.planDate);
+        setSyncBadge("offline", "Mode Preview (Lokal)");
+        return false;
+      }
+
+      try {
+        if (cfg.provider === "supabase") {
+          const base = getCleanSupabaseUrl(cfg.supabaseUrl);
+          if (!base || !cfg.supabaseKey) return false;
+          const url = `${base}/rest/v1/dps_plans?on_conflict=plan_date`;
+          const res = await fetchWithTimeout(url, {
+            method: "POST",
+            headers: {
+              ...buildSupabaseHeaders(cfg.supabaseKey),
+              "Prefer": "resolution=merge-duplicates,return=minimal"
+            },
+            body: JSON.stringify({
+              plan_date: plan.planDate,
+              issued_date: plan.issuedDate || "",
+              updated_at: new Date().toISOString(),
+              data: plan
+            })
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          state.cloudOffline = false;
+          setSyncBadge("online", "Supabase Online");
+          return true;
+        }
+
+        if (cfg.provider === "gsheets" && cfg.gsheetsUrl) {
+          const res = await fetchWithTimeout(cfg.gsheetsUrl, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "upsert", plan })
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          state.cloudOffline = false;
+          setSyncBadge("online", "Google Sheets Online");
+          return true;
+        }
+      } catch (err) {
+        state.cloudOffline = true;
+        state.pendingSyncDates.add(plan.planDate);
+        setSyncBadge("offline", "Offline (Tersimpan Lokal)");
+        if (!state.offlineNotified) {
+          state.offlineNotified = true;
+          showToast("Koneksi Cloud tidak terjangkau. Perubahan disimpan lokal terlebih dahulu.", "warning");
+        }
+        return false;
+      }
+      return false;
+    }
+
+    async function persistPlan(plan) {
+      if (!plan || !plan.planDate) return;
+      state.plans[plan.planDate] = plan;
+      savePlansToLocal();
+      await pushPlanToCloud(plan);
+    }
+
+    async function deletePlanFromCloud(planDate) {
+      const cfg = state.cloudConfig;
+      if (!cfg || cfg.provider === "local" || isPreviewSandbox()) return;
+      try {
+        if (cfg.provider === "supabase") {
+          const base = getCleanSupabaseUrl(cfg.supabaseUrl);
+          if (!base || !cfg.supabaseKey) return;
+          await fetchWithTimeout(`${base}/rest/v1/dps_plans?plan_date=eq.${encodeURIComponent(planDate)}`, {
+            method: "DELETE",
+            headers: buildSupabaseHeaders(cfg.supabaseKey)
+          });
+        } else if (cfg.provider === "gsheets" && cfg.gsheetsUrl) {
+          await fetchWithTimeout(cfg.gsheetsUrl, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "delete", planDate })
+          });
+        }
+      } catch (err) {
+        console.warn("Gagal hapus plan di Cloud:", err);
+      }
+    }
+
+    window.syncFromCloud = async function (manual = false) {
+      const cfg = state.cloudConfig;
+      if (!cfg || cfg.provider === "local") {
+        setSyncBadge("offline", "Mode Lokal Browser");
+        if (manual) showToast("Saat ini menggunakan penyimpanan lokal browser.", "info");
+        return;
+      }
+      if (isPreviewSandbox()) {
+        state.cloudOffline = true;
+        setSyncBadge("offline", "Mode Preview (Lokal)");
+        if (manual) showToast("Preview membatasi koneksi keluar. Sync penuh aktif saat dibuka di GitHub Pages.", "info");
+        return;
+      }
+
+      setSyncBadge("syncing", "Menyinkronkan...");
+      try {
+        let fetchedPlans = [];
+        if (cfg.provider === "supabase") {
+          const base = getCleanSupabaseUrl(cfg.supabaseUrl);
+          if (!base || !cfg.supabaseKey) throw new Error("URL/Key Supabase belum diisi.");
+          const res = await fetchWithTimeout(`${base}/rest/v1/dps_plans?select=plan_date,data&order=plan_date.desc`, {
+            method: "GET",
+            headers: buildSupabaseHeaders(cfg.supabaseKey)
+          });
+          if (!res.ok) {
+            const errTxt = await res.text().catch(() => "");
+            throw new Error(`HTTP ${res.status} ${errTxt.slice(0, 120)}`);
+          }
+          const rows = await res.json();
+          fetchedPlans = (rows || []).map((r) => r.data).filter((p) => p && p.planDate);
+        } else if (cfg.provider === "gsheets") {
+          if (!cfg.gsheetsUrl) throw new Error("URL Google Apps Script belum diisi.");
+          const res = await fetchWithTimeout(cfg.gsheetsUrl, { method: "GET" });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const json = await res.json();
+          fetchedPlans = Array.isArray(json.plans) ? json.plans : [];
+        }
+
+        state.cloudOffline = false;
+        state.offlineNotified = false;
+
+        if (fetchedPlans.length === 0) {
+          const seed = state.plans[state.activeDate] || buildSeedPlan20261128();
+          state.plans[seed.planDate] = seed;
+          await pushPlanToCloud(seed);
+        } else {
+          fetchedPlans.forEach((p) => {
+            if (!state.pendingSyncDates.has(p.planDate)) {
+              state.plans[p.planDate] = p;
+            }
+          });
+          savePlansToLocal();
+          await flushPendingSyncs();
+        }
+
+        if (state.requestedDateFromUrl && state.plans[state.requestedDateFromUrl]) {
+          state.activeDate = state.requestedDateFromUrl;
+          state.requestedDateFromUrl = null;
+        } else if (!state.plans[state.activeDate]) {
+          const dates = Object.keys(state.plans).sort().reverse();
+          if (dates.length > 0) state.activeDate = dates[0];
+        }
+
+        renderDateDropdown();
+        renderAll();
+        setSyncBadge("online", cfg.provider === "supabase" ? "Supabase Online" : "Google Sheets Online");
+        if (manual) showToast("Sinkronisasi Cloud berhasil!", "success");
+      } catch (err) {
+        state.cloudOffline = true;
+        setSyncBadge("error", "Gagal Sync Cloud");
+        if (manual) showToast(`Gagal sinkronisasi: ${err.message}`, "error");
+      }
     };
 
-    window.jumpToDateFromSearch = function (planDate, codeQuery = "") {
-      state.activeDate = planDate;
-      state.searchAllDates = false;
-      updateSearchScopeUI();
-      if (codeQuery) document.getElementById("searchInput").value = codeQuery;
-      renderDateDropdown();
-      renderAll();
+    window.openCloudModal = function () {
+      state.pendingCloudProvider = state.cloudConfig.provider || "supabase";
+      document.getElementById("cfgSupabaseUrl").value = state.cloudConfig.supabaseUrl || "";
+      document.getElementById("cfgSupabaseKey").value = state.cloudConfig.supabaseKey || "";
+      document.getElementById("cfgGsheetsUrl").value = state.cloudConfig.gsheetsUrl || "";
+      document.getElementById("cfgRsvSheetUrl").value = state.rsvSheetConfig.spreadsheetUrl || "";
+      document.getElementById("cfgRsvSheetName").value = state.rsvSheetConfig.sheetName || "RSV";
+      document.getElementById("cfgRsvKeyCol").value = state.rsvSheetConfig.keyCol || "A";
+      document.getElementById("cfgSupplySheetUrl").value = state.supplySheetConfig.spreadsheetUrl || "";
+      document.getElementById("cfgSupplySheetName").value = state.supplySheetConfig.sheetName || "Data Postingan";
+      document.getElementById("cfgSupplyKeyCol").value = state.supplySheetConfig.keyCol || "A";
+      document.getElementById("cloudTestMessage").classList.add("hidden");
+      selectCloudProvider(state.pendingCloudProvider);
+      switchCloudTab("connect");
+      openModal("cloudModal");
     };
 
+    window.switchCloudTab = function (tab) {
+      document.querySelectorAll(".cloud-tab-btn").forEach((b) => {
+        const active = b.dataset.cloudTab === tab;
+        b.className = `cloud-tab-btn pb-2.5 border-b-2 cursor-pointer ${
+          active
+            ? "border-indigo-600 text-indigo-600 dark:text-indigo-400"
+            : "border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+        }`;
+      });
+      document.getElementById("cloudTabConnect").classList.toggle("hidden", tab !== "connect");
+      document.getElementById("cloudTabSupabase").classList.toggle("hidden", tab !== "supabase");
+      document.getElementById("cloudTabGsheets").classList.toggle("hidden", tab !== "gsheets");
+    };
+
+    window.selectCloudProvider = function (prov) {
+      state.pendingCloudProvider = prov;
+      document.querySelectorAll(".cloud-prov-btn").forEach((b) => {
+        const active = b.dataset.providerOpt === prov;
+        b.className = `cloud-prov-btn rounded-xl border p-3 text-left cursor-pointer ${
+          active
+            ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-500/20 text-indigo-900 dark:text-indigo-200"
+            : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300"
+        }`;
+      });
+      document.getElementById("cfgSupabaseFields").classList.toggle("hidden", prov !== "supabase");
+      document.getElementById("cfgGsheetsFields").classList.toggle("hidden", prov !== "gsheets");
+    };
+
+    window.saveAndConnectCloud = async function () {
+      state.cloudConfig = {
+        provider: state.pendingCloudProvider,
+        supabaseUrl: getCleanSupabaseUrl(document.getElementById("cfgSupabaseUrl").value),
+        supabaseKey: document.getElementById("cfgSupabaseKey").value.trim(),
+        gsheetsUrl: document.getElementById("cfgGsheetsUrl").value.trim()
+      };
+      state.rsvSheetConfig = {
+        spreadsheetUrl: document.getElementById("cfgRsvSheetUrl").value.trim() || HARDCODED_RSV_SHEET_CONFIG.spreadsheetUrl,
+        sheetName: document.getElementById("cfgRsvSheetName").value.trim() || "RSV",
+        keyCol: (document.getElementById("cfgRsvKeyCol").value.trim() || "A").toUpperCase()
+      };
+      state.supplySheetConfig = {
+        spreadsheetUrl: document.getElementById("cfgSupplySheetUrl").value.trim() || HARDCODED_SUPPLY_SHEET_CONFIG.spreadsheetUrl,
+        sheetName: document.getElementById("cfgSupplySheetName").value.trim() || "Data Postingan",
+        keyCol: (document.getElementById("cfgSupplyKeyCol").value.trim() || "A").toUpperCase(),
+        displayCols: ["D", "E", "F", "H", "L"]
+      };
+      state.rsvSheetCache = {};
+      state.supplySheetCache = {};
+
+      try {
+        localStorage.setItem(LOCAL_CLOUD_KEY, JSON.stringify(state.cloudConfig));
+        localStorage.setItem(LOCAL_RSV_SHEET_KEY, JSON.stringify(state.rsvSheetConfig));
+        localStorage.setItem(LOCAL_SUPPLY_SHEET_KEY, JSON.stringify(state.supplySheetConfig));
+      } catch {}
+
+      closeModal("cloudModal");
+      await syncFromCloud(true);
+    };
+
+    // ==================== GOOGLE SHEETS LIVE FETCH (RSV & DATA POSTINGAN) ====================
+    function extractGoogleSheetId(urlOrId) {
+      const s = String(urlOrId || "").trim();
+      const m = s.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+      return m ? m[1] : s;
+    }
+
+    function parseGvizResponse(text) {
+      const start = text.indexOf("{");
+      const end = text.lastIndexOf("}");
+      if (start === -1 || end === -1) throw new Error("Format respons Google Sheets tidak valid.");
+      const json = JSON.parse(text.slice(start, end + 1));
+      if (json.status === "error") {
+        const msg = json.errors?.[0]?.detailed_message || json.errors?.[0]?.message || "Query Google Sheets gagal.";
+        throw new Error(msg);
+      }
+      return json.table || { cols: [], rows: [] };
+    }
+
+    function formatGvizCell(cell) {
+      if (!cell) return "";
+      if (cell.f !== undefined && cell.f !== null && String(cell.f).trim() !== "") return String(cell.f).trim();
+      if (cell.v === undefined || cell.v === null) return "";
+      return String(cell.v).trim();
+    }
+
+    async function fetchRsvDetailFromGoogleSheet(rsvNo, forceRefresh = false) {
+      const cleanNo = String(rsvNo || "").trim();
+      const cacheKey = `${state.rsvSheetConfig.spreadsheetUrl}|${state.rsvSheetConfig.sheetName}|${cleanNo}`;
+      if (!forceRefresh && state.rsvSheetCache[cacheKey]) return state.rsvSheetCache[cacheKey];
+
+      const sheetId = extractGoogleSheetId(state.rsvSheetConfig.spreadsheetUrl);
+      const sheetName = state.rsvSheetConfig.sheetName || "RSV";
+      const keyCol = (state.rsvSheetConfig.keyCol || "A").toUpperCase();
+      const safeNo = cleanNo.replace(/'/g, "");
+      const numClause = /^\d+$/.test(safeNo) ? ` or ${keyCol} = ${Number(safeNo)}` : "";
+      const tq = `select * where ${keyCol} = '${safeNo}'${numClause}`;
+      const url = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(sheetName)}&tq=${encodeURIComponent(tq)}`;
+
+      const res = await fetchWithTimeout(url, { method: "GET" }, 10000);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const table = parseGvizResponse(await res.text());
+
+      const cols = (table.cols || []).map((c, idx) => ({
+        id: c.id || String.fromCharCode(65 + idx),
+        label: (c.label || c.id || `Kolom ${idx + 1}`).trim()
+      }));
+      const keyColIdx = Math.max(0, cols.findIndex((c) => c.id.toUpperCase() === keyCol));
+      const rows = (table.rows || []).map((r) => (r.c || []).map(formatGvizCell));
+      const result = {
+        cols,
+        rows,
+        keyColIdx,
+        sheetName,
+        fetchedAt: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+      };
+      state.rsvSheetCache[cacheKey] = result;
+      return result;
+    }
+
+    async function fetchSupplyStatusFromGoogleSheet(rsvNo, forceRefresh = false) {
+      const cleanNo = String(rsvNo || "").trim();
+      const cacheKey = `${state.supplySheetConfig.spreadsheetUrl}|${state.supplySheetConfig.sheetName}|${cleanNo}`;
+      if (!forceRefresh && state.supplySheetCache[cacheKey]) return state.supplySheetCache[cacheKey];
+
+      const sheetId = extractGoogleSheetId(state.supplySheetConfig.spreadsheetUrl);
+      const sheetName = state.supplySheetConfig.sheetName || "Data Postingan";
+      const keyCol = (state.supplySheetConfig.keyCol || "A").toUpperCase();
+      const displayCols = Array.isArray(state.supplySheetConfig.displayCols) && state.supplySheetConfig.displayCols.length > 0
+        ? state.supplySheetConfig.displayCols
+        : ["D", "E", "F", "H", "L"];
+
+      const safeNo = cleanNo.replace(/'/g, "");
+      const numClause = /^\d+$/.test(safeNo) ? ` or ${keyCol} = ${Number(safeNo)}` : "";
+      const selectCols = [keyCol, ...displayCols.filter((c) => c.toUpperCase() !== keyCol)].join(", ");
+      const tq = `select ${selectCols} where ${keyCol} = '${safeNo}'${numClause}`;
+      const url = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(sheetName)}&tq=${encodeURIComponent(tq)}`;
+
+      const res = await fetchWithTimeout(url, { method: "GET" }, 10000);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const table = parseGvizResponse(await res.text());
+
+      const cols = (table.cols || []).map((c, idx) => ({
+        id: c.id || [keyCol, ...displayCols][idx] || `C${idx}`,
+        label: (c.label || c.id || `Kolom ${[keyCol, ...displayCols][idx] || idx + 1}`).trim()
+      }));
+      const keyColIdx = Math.max(0, cols.findIndex((c) => c.id.toUpperCase() === keyCol));
+      const rows = (table.rows || []).map((r) => (r.c || []).map(formatGvizCell));
+      const result = {
+        cols,
+        rows,
+        keyColIdx,
+        sheetName,
+        fetchedAt: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+      };
+      state.supplySheetCache[cacheKey] = result;
+      return result;
+    }
+
+    // ==================== FILTERS & GLOBAL SEARCH ====================
     function matchesUnitFilters(u, q, statusFilter, clusterFilter) {
       if (state.plantFilter !== "ALL" && u.plant !== state.plantFilter) return false;
       if (clusterFilter !== "ALL" && String(u.cluster || "").toUpperCase() !== clusterFilter) return false;
@@ -2390,11 +2491,17 @@ function doPost(e) {
       const allRsv = [...(u.psRsv || []), ...(u.backlog || []), ...(u.midlife || [])];
       if (statusFilter !== "ALL") {
         if (statusFilter === "ITEM KOSONG") {
-          if (!allRsv.some((r) => Boolean(r.note && r.note.trim()))) return false;
+          if (!allRsv.some((r) => r.note && r.note.trim())) return false;
         } else if (statusFilter === "TIDAK MASUK DPS") {
           if (!String(u.ket || "").toUpperCase().includes("TIDAK MASUK DPS")) return false;
+        } else if (statusFilter === "ADA") {
+          if (!allRsv.some((r) => r.status === "ADA")) return false;
+        } else if (statusFilter === "SUDAH CEK") {
+          const hasStatus = allRsv.some((r) => r.status === "SUDAH CEK");
+          const hasKet = String(u.ket || "").toUpperCase().includes("SUDAH CEK");
+          if (!hasStatus && !hasKet) return false;
         } else {
-          if (!allRsv.some((r) => String(r.status || "").toUpperCase() === statusFilter)) return false;
+          if (!allRsv.some((r) => r.status === statusFilter)) return false;
         }
       }
 
@@ -2408,14 +2515,102 @@ function doPost(e) {
       return true;
     }
 
-    // ==================== UPLOAD PDF / EXCEL / PASTE ====================
+    window.setPlantFilter = function (plant) {
+      state.plantFilter = plant;
+      renderAll();
+    };
+
+    window.quickFilterStatus = function (st) {
+      const sel = document.getElementById("statusFilter");
+      if (sel) sel.value = st;
+      state.searchAllDates = false;
+      updateSearchScopeUI();
+      renderAll();
+    };
+
+    window.resetFilters = function () {
+      const si = document.getElementById("searchInput");
+      const sf = document.getElementById("statusFilter");
+      const cf = document.getElementById("clusterFilter");
+      if (si) si.value = "";
+      if (sf) sf.value = "ALL";
+      if (cf) cf.value = "ALL";
+      state.plantFilter = "ALL";
+      renderAll();
+    };
+
+    function updateSearchScopeUI() {
+      const btn = document.getElementById("searchScopeToggle");
+      const lbl = document.getElementById("searchScopeLabel");
+      if (!btn || !lbl) return;
+      if (state.searchAllDates) {
+        lbl.textContent = "Semua Tanggal";
+        btn.className = "inline-flex items-center gap-1.5 rounded-xl border border-indigo-300 dark:border-indigo-500/50 bg-indigo-50 dark:bg-indigo-500/20 px-3 py-2.5 text-xs font-bold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-500/30 transition-all cursor-pointer";
+      } else {
+        lbl.textContent = "Tanggal Aktif";
+        btn.className = "inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-all cursor-pointer";
+      }
+    }
+
+    window.toggleSearchScope = function () {
+      state.searchAllDates = !state.searchAllDates;
+      updateSearchScopeUI();
+      renderAll();
+    };
+
+    window.jumpToDateFromSearch = function (planDate, queryText) {
+      if (state.plans[planDate]) {
+        state.activeDate = planDate;
+        renderDateDropdown();
+      }
+      state.searchAllDates = false;
+      updateSearchScopeUI();
+      const si = document.getElementById("searchInput");
+      if (si && queryText) si.value = queryText;
+      renderAll();
+    };
+
+    // ==================== DROPZONE, UPLOAD PDF / EXCEL / PASTE & COMPARE ====================
+    function bindDropzone(el, openModalFirst) {
+      if (!el) return;
+      ["dragenter", "dragover"].forEach((ev) => {
+        el.addEventListener(ev, (e) => {
+          e.preventDefault();
+          el.classList.add("ring-2", "ring-indigo-500");
+        });
+      });
+      ["dragleave", "drop"].forEach((ev) => {
+        el.addEventListener(ev, (e) => {
+          e.preventDefault();
+          el.classList.remove("ring-2", "ring-indigo-500");
+        });
+      });
+      el.addEventListener("drop", (e) => {
+        if (!isAdminMode()) return;
+        const file = e.dataTransfer?.files?.[0];
+        if (!file) return;
+        const name = file.name.toLowerCase();
+        if (name.endsWith(".pdf")) {
+          if (openModalFirst) openUploadModal("pdf");
+          handlePdfFileSelect(file);
+        } else if (name.endsWith(".xlsx") || name.endsWith(".xls") || name.endsWith(".xlsb")) {
+          if (openModalFirst) openUploadModal("excel");
+          handleExcelFileSelect(file);
+        } else {
+          showToast("Format file tidak didukung. Gunakan .pdf atau .xlsx/.xls/.xlsb.", "warning");
+        }
+      });
+    }
+
     window.openUploadModal = function (tab = "pdf") {
+      if (!isAdminMode()) return;
       state.importDraftUnits = [];
+      document.getElementById("importTargetDate").value = state.activeDate;
       document.getElementById("importPreviewSection").classList.add("hidden");
       document.getElementById("confirmImportBtn").disabled = true;
       document.getElementById("pdfParseStatus").classList.add("hidden");
       document.getElementById("excelParseStatus").classList.add("hidden");
-      document.getElementById("importTargetDate").value = state.activeDate;
+      document.getElementById("compareSummaryBox").classList.add("hidden");
       switchUploadTab(tab);
       openModal("uploadModal");
     };
@@ -2423,142 +2618,136 @@ function doPost(e) {
     window.switchUploadTab = function (tab) {
       document.querySelectorAll(".upload-tab-btn").forEach((b) => {
         const active = b.dataset.uploadTab === tab;
-        b.className = `upload-tab-btn pb-2.5 border-b-2 cursor-pointer ${active ? "border-indigo-600 text-indigo-600 dark:text-indigo-400" : "border-transparent text-slate-500"}`;
+        b.className = `upload-tab-btn pb-2.5 border-b-2 cursor-pointer inline-flex items-center gap-1 ${
+          active
+            ? "border-indigo-600 text-indigo-600 dark:text-indigo-400"
+            : "border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+        }`;
       });
       document.getElementById("uploadTabPdf").classList.toggle("hidden", tab !== "pdf");
       document.getElementById("uploadTabExcel").classList.toggle("hidden", tab !== "excel");
       document.getElementById("uploadTabPaste").classList.toggle("hidden", tab !== "paste");
+      document.getElementById("uploadTabCompare").classList.toggle("hidden", tab !== "compare");
     };
 
-    function bindDropzone(el, openModalFirst) {
-      if (!el) return;
-      ["dragenter", "dragover"].forEach((ev) => {
-        el.addEventListener(ev, (e) => {
-          e.preventDefault();
-          el.classList.add("ring-2", "ring-indigo-400");
-        });
-      });
-      ["dragleave", "drop"].forEach((ev) => {
-        el.addEventListener(ev, (e) => {
-          e.preventDefault();
-          el.classList.remove("ring-2", "ring-indigo-400");
-        });
-      });
-      el.addEventListener("drop", (e) => {
-        const file = e.dataTransfer?.files?.[0];
-        if (!file) return;
-        const name = file.name.toLowerCase();
-        if (name.endsWith(".pdf")) {
-          if (openModalFirst) openUploadModal("pdf");
-          handlePdfFileSelect(file);
-        } else if (name.endsWith(".xlsx") || name.endsWith(".xls")) {
-          if (openModalFirst) openUploadModal("excel");
-          handleExcelFileSelect(file);
-        } else {
-          showToast("Format file harus .pdf, .xlsx, atau .xls", "warning");
-        }
-      });
-    }
-
-    function detectDateFromText(text) {
-      const m = text.match(/(\d{1,2})[-\s\/](Jan|Feb|Mar|Apr|May|Mei|Jun|Jul|Aug|Agu|Sep|Oct|Okt|Nov|Dec|Des)[-\s\/](\d{2,4})/i);
-      if (!m) return null;
-      const map = { jan:"01", feb:"02", mar:"03", apr:"04", may:"05", mei:"05", jun:"06", jul:"07", aug:"08", agu:"08", sep:"09", oct:"10", okt:"10", nov:"11", dec:"12", des:"12" };
-      const dd = m[1].padStart(2, "0");
-      const mm = map[m[2].toLowerCase().slice(0, 3)] || "01";
-      const yy = m[3].length === 2 ? "20" + m[3] : m[3];
-      return `${yy}-${mm}-${dd}`;
-    }
-
-    window.handlePdfFileSelect = async function (file) {
-      if (!file || !window.pdfjsLib) return;
-      const st = document.getElementById("pdfParseStatus");
-      st.textContent = `Membaca file PDF "${file.name}"...`;
-      st.classList.remove("hidden");
-
-      try {
-        const buf = await file.arrayBuffer();
-        const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
-        const extractedUnits = [];
-        let detectedDate = null;
-
-        for (let p = 1; p <= pdf.numPages; p++) {
-          const page = await pdf.getPage(p);
-          const content = await page.getTextContent();
-          const items = content.items
-            .map((it) => ({
-              str: (it.str || "").trim(),
-              x: it.transform[4],
-              y: it.transform[5]
-            }))
-            .filter((it) => it.str);
-
-          const fullPageText = items.map((i) => i.str).join(" ");
-          if (!detectedDate) detectedDate = detectDateFromText(fullPageText);
-
-          const unitRegex = /^(EX|DZ|DT|HD|GR|GD|WL|CP|PC|WP|GS|LO|TF|WT|FT|LT)\d{2,5}[A-Z]?$/i;
-          const unitMarkers = items
-            .filter((it) => unitRegex.test(it.str) && it.x < 180)
-            .sort((a, b) => b.y - a.y);
-
-          for (let i = 0; i < unitMarkers.length; i++) {
-            const cur = unitMarkers[i];
-            const prevY = i > 0 ? unitMarkers[i - 1].y : cur.y + 120;
-            const nextY = i < unitMarkers.length - 1 ? unitMarkers[i + 1].y : cur.y - 120;
-            const topBound = Math.min(cur.y + 65, (cur.y + prevY) / 2);
-            const botBound = Math.max(cur.y - 65, (cur.y + nextY) / 2);
-
-            const band = items.filter((it) => it.y <= topBound && it.y >= botBound);
-            const bandText = band.map((it) => it.str).join(" ");
-
-            const timeMatch = bandText.match(/\b([0-2]\d:[0-5]\d)\b/);
-            const psMatch = bandText.match(/\b(250|500|750|1000|2000|BAP|OVH)\b/i);
-            const clusterMatch = bandText.match(/\b(TAL\s+UTARA|MTBU|MTBS|TSBC|SSE)\b/i);
-
-            const all7 = Array.from(new Set(
-              band
-                .filter((it) => /^\d{7}$/.test(it.str) && !/^11\d{5}$/.test(it.str))
-                .sort((a, b) => a.x - b.x)
-                .map((it) => it.str)
-            ));
-
-            const code = cur.str.toUpperCase();
-            if (extractedUnits.some((u) => u.code === code)) continue;
-
-            const psRsvNo = all7[0] || "";
-            const backlogNos = all7.slice(1);
-
-            extractedUnits.push({
-              plant: detectPlantFromCode(code),
-              code,
-              ps: psMatch ? psMatch[1].toUpperCase() : "250",
-              time: timeMatch ? timeMatch[1] : "-",
-              cluster: clusterMatch ? clusterMatch[1].toUpperCase().replace(/\s+/, " ") : "MTBU",
-              psRsv: psRsvNo ? [normalizeRsv({ no: psRsvNo, status: "BP" })] : [],
-              backlog: backlogNos.map((n) => normalizeRsv({ no: n, status: "BP" })),
-              midlife: [],
-              ket: ""
-            });
-          }
-        }
-
-        if (detectedDate) document.getElementById("importTargetDate").value = detectedDate;
-        state.importDraftUnits = extractedUnits;
-        st.textContent = `Berhasil mengekstrak ${extractedUnits.length} unit dari ${pdf.numPages} halaman PDF.`;
-        renderImportPreview();
-      } catch (err) {
-        console.error(err);
-        st.textContent = `Gagal membaca PDF: ${err.message}`;
+    function parseDateFromText(text) {
+      const months = {
+        jan: "01", feb: "02", mar: "03", apr: "04", mei: "05", may: "05",
+        jun: "06", jul: "07", agu: "08", aug: "08", sep: "09", okt: "10", oct: "10", nov: "11", des: "12", dec: "12"
+      };
+      const m1 = text.match(/(\d{1,2})[-\s](Jan|Feb|Mar|Apr|Mei|May|Jun|Jul|Agu|Aug|Sep|Okt|Oct|Nov|Des|Dec)[-\s](\d{2,4})/i);
+      if (m1) {
+        const dd = m1[1].padStart(2, "0");
+        const mm = months[m1[2].toLowerCase().slice(0, 3)] || "01";
+        const yy = m1[3].length === 2 ? `20${m1[3]}` : m1[3];
+        return `${yy}-${mm}-${dd}`;
       }
-    };
+      return null;
+    }
 
-    function parseExcelRsvCell(raw) {
-      if (!raw) return [];
-      const text = String(raw).trim();
-      if (!text || text === "-") return [];
-      const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-      const list = [];
-      let lastRsv = null;
+    async function extractUnitsFromPdfFile(file) {
+      if (!window.pdfjsLib) throw new Error("Library PDF.js belum siap.");
+      const buf = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+      let detectedDate = null;
+      const units = [];
+      const unitCodeRe = /\b((?:EX|DZ|PC|DT|HD|GR|GD|WL|CP|WP|GS|LO|TF|WT|FT|LT|SV)\d{2,4})\b/;
+
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
+        const content = await page.getTextContent();
+        const items = content.items
+          .map((it) => ({
+            str: String(it.str || "").trim(),
+            x: it.transform[4],
+            y: it.transform[5]
+          }))
+          .filter((it) => it.str.length > 0);
+
+        const pageText = items.map((i) => i.str).join(" ");
+        if (!detectedDate) detectedDate = parseDateFromText(pageText);
+
+        // Find unit anchors on the left side (x < 220)
+        const anchors = [];
+        items.forEach((it) => {
+          if (it.x < 230) {
+            const m = it.str.match(unitCodeRe);
+            if (m && !anchors.some((a) => a.code === m[1] && Math.abs(a.y - it.y) < 12)) {
+              anchors.push({ code: m[1].toUpperCase(), x: it.x, y: it.y });
+            }
+          }
+        });
+
+        anchors.sort((a, b) => b.y - a.y);
+
+        for (let idx = 0; idx < anchors.length; idx++) {
+          const cur = anchors[idx];
+          const prevY = idx > 0 ? anchors[idx - 1].y : cur.y + 85;
+          const nextY = idx < anchors.length - 1 ? anchors[idx + 1].y : cur.y - 110;
+          const yTop = Math.min(cur.y + 65, (cur.y + prevY) / 2 + 8);
+          const yBot = Math.max(cur.y - 95, (cur.y + nextY) / 2 - 8);
+
+          const band = items.filter((it) => it.y <= yTop && it.y >= yBot);
+          const bandText = band.map((b) => b.str).join(" ");
+
+          // PS Type
+          const psMatch = bandText.match(/\b(250|500|750|1000|2000|BAP|OVH)\b/i);
+          const ps = psMatch ? psMatch[1].toUpperCase() : "250";
+
+          // Start Time
+          const timeMatch = bandText.match(/\b([0-2]\d:[0-5]\d)\b/);
+          const time = timeMatch ? timeMatch[1] : "07:00";
+
+          // Cluster
+          const clMatch = bandText.match(/\b(TAL UTARA|MTBU|MTBS|TSBC|SSE)\b/i);
+          const cluster = clMatch ? clMatch[1].toUpperCase() : "MTBU";
+
+          // All 7-digit reservation numbers (1xxxxxx)
+          const rsvCandidates = [];
+          band.forEach((b) => {
+            const matches = b.str.match(/\b(1[5-9]\d{5})\b/g);
+            if (matches) {
+              matches.forEach((num) => {
+                if (!rsvCandidates.some((c) => c.no === num)) {
+                  rsvCandidates.push({ no: num, x: b.x, y: b.y });
+                }
+              });
+            }
+          });
+
+          // Pick PS RSV (closest vertically to anchor or leftmost among 7-digit rsv)
+          let psRsv = [];
+          let backlog = [];
+          if (rsvCandidates.length > 0) {
+            rsvCandidates.sort((a, b) => Math.abs(a.y - cur.y) - Math.abs(b.y - cur.y) || a.x - b.x);
+            psRsv = [normalizeRsv({ no: rsvCandidates[0].no, status: "BP" })];
+            backlog = rsvCandidates.slice(1).map((c) => normalizeRsv({ no: c.no, status: "BP" }));
+          }
+
+          units.push({
+            id: uid(),
+            plant: detectPlantFromCode(cur.code),
+            code: cur.code,
+            ps,
+            time,
+            cluster,
+            psRsv,
+            backlog,
+            midlife: [],
+            ket: ""
+          });
+        }
+      }
+
+      return { units, detectedDate };
+    }
+
+    function parseRsvCellText(cellText) {
+      const raw = String(cellText || "").trim();
+      if (!raw || raw === "-") return [];
+      const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      const results = [];
+      let current = null;
 
       lines.forEach((line) => {
         const numMatch = line.match(/\b(\d{6,8})\b/);
@@ -2566,106 +2755,371 @@ function doPost(e) {
           const no = numMatch[1];
           const up = line.toUpperCase();
           let status = "ADA";
-          if (up.includes("SUDAH SUPPLY")) status = "SUDAH SUPPLY";
-          else if (up.includes("PARTS SM")) status = "PARTS SM";
-          else if (up.includes("_BP") || /\bBP\b/.test(up) || up.includes("BELUM CEK")) status = "BP";
-
-          const spbOk = up.includes("SPB OK") || status === "SUDAH SUPPLY";
-          const picMatch = line.match(/\[([^\]]+)\]/g);
+          let spbOk = up.includes("SPB OK") || up.includes("[SPB");
           let pic = "";
-          if (picMatch) {
-            const nonSpb = picMatch.map((m) => m.slice(1, -1).trim()).find((m) => !/spb\s*ok/i.test(m));
-            if (nonSpb) pic = nonSpb;
-          }
-          const noteMatch = line.match(/\(([^)]+)\)/);
-          const note = noteMatch ? noteMatch[1].trim() : "";
+          let note = "";
 
-          lastRsv = normalizeRsv({ no, status, spbOk, pic, note });
-          list.push(lastRsv);
-        } else if (lastRsv && line.startsWith("(")) {
-          lastRsv.note = (lastRsv.note ? lastRsv.note + " " : "") + line.replace(/[()]/g, "").trim();
+          if (up.includes("SUDAH SUPPLY") || up.includes("SUPPLY")) {
+            status = "SUDAH SUPPLY";
+            spbOk = true;
+            const picM = line.match(/\[([^\]]+)\]/);
+            if (picM && !picM[1].toUpperCase().includes("SPB")) pic = picM[1].trim();
+          } else if (up.includes("PARTS SM") || up.includes("PART SM")) {
+            status = "PARTS SM";
+          } else if (up.includes("SUDAH CEK")) {
+            status = "SUDAH CEK";
+          } else if (up.includes("_BP") || /\bBP\b/.test(up) || up.includes("BELUM CEK")) {
+            status = "BP";
+          } else if (up.includes("ADA")) {
+            status = "ADA";
+          }
+
+          const noteM = line.match(/\(([^)]+)\)/);
+          if (noteM) note = noteM[1].trim();
+
+          current = normalizeRsv({ no, status, spbOk, pic, note });
+          results.push(current);
+        } else if (current && line.startsWith("(")) {
+          const cleaned = line.replace(/^\(|\)$/g, "").trim();
+          current.note = current.note ? `${current.note}; ${cleaned}` : cleaned;
         }
       });
-      return list;
+
+      return results;
     }
 
-    window.handleExcelFileSelect = async function (file) {
-      if (!file || typeof XLSX === "undefined") return;
-      const st = document.getElementById("excelParseStatus");
-      st.textContent = `Membaca file Excel "${file.name}"...`;
-      st.classList.remove("hidden");
+    function formatExcelTime(val) {
+      if (val === undefined || val === null || val === "") return "-";
+      if (typeof val === "number" && val > 0 && val < 1) {
+        const totalMin = Math.round(val * 24 * 60);
+        const hh = String(Math.floor(totalMin / 60)).padStart(2, "0");
+        const mm = String(totalMin % 60).padStart(2, "0");
+        return `${hh}:${mm}`;
+      }
+      const s = String(val).trim();
+      const m = s.match(/(\d{1,2}:\d{2})/);
+      return m ? m[1].padStart(5, "0") : s;
+    }
 
-      try {
-        const buf = await file.arrayBuffer();
-        const wb = XLSX.read(buf, { type: "array" });
-        const ws = wb.Sheets[wb.SheetNames[0]];
-        const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: "" });
+    function parseExcelSheetToUnits(workbook, sheetName) {
+      const ws = workbook.Sheets[sheetName];
+      if (!ws) return { units: [], detectedDate: null };
+      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: "" });
+      const units = [];
+      let currentPlant = "PLANT 1";
+      let detectedDate = null;
+      const unitRe = /^[A-Z]{2,3}\d{2,4}[A-Z]?$/;
 
-        let currentPlant = "PLANT 1";
-        const units = [];
+      rows.forEach((row) => {
+        const joined = row.map((c) => String(c || "").trim()).join(" ");
+        const upJoined = joined.toUpperCase();
+        if (upJoined.includes("PLANT 1") || upJoined.includes("MTBU 1") || upJoined.includes("MTBU-PLANT 1")) {
+          currentPlant = "PLANT 1";
+        } else if (upJoined.includes("PLANT 2") || upJoined.includes("MTBU 2") || upJoined.includes("MTBU-PLANT 2")) {
+          currentPlant = "PLANT 2";
+        }
 
-        rows.forEach((row) => {
-          const joined = row.join(" ").toUpperCase();
-          if (joined.includes("PLANT 2") || joined.includes("WHEEL (HD")) currentPlant = "PLANT 2";
-          else if (joined.includes("PLANT 1") || joined.includes("BIG DIGGER")) currentPlant = "PLANT 1";
-
-          const code = String(row[1] || "").trim().toUpperCase();
-          if (!/^[A-Z]{2,3}\d{2,5}[A-Z]?$/.test(code)) return;
-
-          const ps = String(row[2] || "").trim() || "-";
-          let time = String(row[3] || "").trim();
-          if (/^\d{2}:\d{2}:\d{2}$/.test(time)) time = time.slice(0, 5);
-          if (!time) time = "-";
-
-          const psRsv = parseExcelRsvCell(row[4]);
-          const backlog = parseExcelRsvCell(row[5]);
-          const midlife = parseExcelRsvCell(row[6]);
-          const ket = String(row[7] || "").trim();
-
-          units.push({
-            plant: currentPlant,
-            code,
-            ps,
-            time,
-            cluster: /^(WP|GS|LO|TF)/.test(code) ? "SSE" : "MTBU",
-            psRsv,
-            backlog,
-            midlife,
-            ket
+        if (!detectedDate && upJoined.includes("PLAN DATE")) {
+          row.forEach((cell) => {
+            if (cell instanceof Date) {
+              detectedDate = cell.toISOString().slice(0, 10);
+            } else if (typeof cell === "number" && cell > 40000 && cell < 60000) {
+              const d = new Date((cell - 25569) * 86400 * 1000);
+              detectedDate = d.toISOString().slice(0, 10);
+            } else if (typeof cell === "string") {
+              const iso = cell.match(/(\d{4}-\d{2}-\d{2})/);
+              if (iso) detectedDate = iso[1];
+              else {
+                const parsed = parseDateFromText(cell);
+                if (parsed) detectedDate = parsed;
+              }
+            }
           });
-        });
+        }
 
+        // Detect unit code in column B (index 1) or column A (index 0)
+        let codeIdx = -1;
+        for (let ci = 0; ci <= Math.min(3, row.length - 1); ci++) {
+          const val = String(row[ci] || "").trim().toUpperCase();
+          if (unitRe.test(val)) {
+            codeIdx = ci;
+            break;
+          }
+        }
+        if (codeIdx === -1) return;
+
+        const code = String(row[codeIdx] || "").trim().toUpperCase();
+        const ps = String(row[codeIdx + 1] || "").trim().toUpperCase() || "250";
+        const time = formatExcelTime(row[codeIdx + 2]);
+        const psRsv = parseRsvCellText(row[codeIdx + 3]);
+        const backlog = parseRsvCellText(row[codeIdx + 4]);
+        const midlife = parseRsvCellText(row[codeIdx + 5]);
+        const ket = String(row[codeIdx + 6] || "").trim();
+        const plant = currentPlant || detectPlantFromCode(code);
+        const cluster = /^(WP|GS|LO|TF)/.test(code) ? "SSE" : (plant === "PLANT 1" ? "MTBU" : "MTBU");
+
+        units.push({
+          id: uid(),
+          plant,
+          code,
+          ps,
+          time,
+          cluster,
+          psRsv,
+          backlog,
+          midlife,
+          ket
+        });
+      });
+
+      return { units, detectedDate };
+    }
+
+    window.handlePdfFileSelect = async function (file) {
+      if (!file) return;
+      const st = document.getElementById("pdfParseStatus");
+      st.textContent = `Membaca PDF "${file.name}"...`;
+      st.classList.remove("hidden");
+      try {
+        const { units, detectedDate } = await extractUnitsFromPdfFile(file);
+        if (detectedDate) document.getElementById("importTargetDate").value = detectedDate;
         state.importDraftUnits = units;
-        st.textContent = `Berhasil membaca ${units.length} unit dari Excel "${file.name}".`;
+        st.textContent = `Berhasil mengekstrak ${units.length} unit dari "${file.name}"${detectedDate ? ` (Plan Date: ${detectedDate})` : ""}.`;
         renderImportPreview();
       } catch (err) {
-        console.error(err);
-        st.textContent = `Gagal membaca Excel: ${err.message}`;
+        st.textContent = `Gagal membaca PDF: ${err.message}`;
+        showToast("Gagal membaca PDF: " + err.message, "error");
       }
+    };
+
+    window.handleExcelFileSelect = async function (file) {
+      if (!file) return;
+      const st = document.getElementById("excelParseStatus");
+      st.textContent = `Membaca Excel "${file.name}"...`;
+      st.classList.remove("hidden");
+      try {
+        const buf = await file.arrayBuffer();
+        const wb = XLSX.read(buf, { type: "array", cellDates: true });
+        state.excelWorkbookCache = wb;
+
+        const wrap = document.getElementById("excelSheetSelectWrap");
+        const sel = document.getElementById("excelSheetSelect");
+        sel.innerHTML = wb.SheetNames.map((n) => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
+        wrap.classList.toggle("hidden", wb.SheetNames.length <= 1);
+
+        const defaultSheet = wb.SheetNames.find((n) => /APL|DPS/i.test(n)) || wb.SheetNames[0];
+        sel.value = defaultSheet;
+        onExcelSheetChange(defaultSheet);
+      } catch (err) {
+        st.textContent = `Gagal membaca Excel: ${err.message}`;
+        showToast("Gagal membaca Excel: " + err.message, "error");
+      }
+    };
+
+    window.onExcelSheetChange = function (sheetName) {
+      if (!state.excelWorkbookCache || !sheetName) return;
+      const { units, detectedDate } = parseExcelSheetToUnits(state.excelWorkbookCache, sheetName);
+      if (detectedDate) document.getElementById("importTargetDate").value = detectedDate;
+      state.importDraftUnits = units;
+      const st = document.getElementById("excelParseStatus");
+      st.textContent = `Sheet "${sheetName}": terdeteksi ${units.length} unit${detectedDate ? ` (Plan Date: ${detectedDate})` : ""}.`;
+      st.classList.remove("hidden");
+      renderImportPreview();
+    };
+
+    function updateCompareReadyState() {
+      const btn = document.getElementById("runCompareBtn");
+      if (!btn) return;
+      btn.disabled = !(state.comparePdfUnits.length > 0 && state.compareExcelUnits.length > 0);
+    }
+
+    window.handleComparePdfSelect = async function (file) {
+      if (!file) return;
+      document.getElementById("cmpPdfFileName").textContent = file.name;
+      document.getElementById("cmpPdfBadge").textContent = "Membaca...";
+      try {
+        const { units, detectedDate } = await extractUnitsFromPdfFile(file);
+        if (detectedDate) document.getElementById("importTargetDate").value = detectedDate;
+        state.comparePdfUnits = units;
+        document.getElementById("cmpPdfBadge").textContent = `${units.length} Unit`;
+        document.getElementById("cmpPdfBadge").className = "rounded bg-indigo-600 px-2 py-0.5 text-[10px] font-bold text-white";
+        updateCompareReadyState();
+      } catch (err) {
+        document.getElementById("cmpPdfBadge").textContent = "Gagal";
+        showToast("Gagal membaca PDF Compare: " + err.message, "error");
+      }
+    };
+
+    window.handleCompareExcelSelect = async function (file) {
+      if (!file) return;
+      document.getElementById("cmpExcelFileName").textContent = file.name;
+      document.getElementById("cmpExcelBadge").textContent = "Membaca...";
+      try {
+        const buf = await file.arrayBuffer();
+        const wb = XLSX.read(buf, { type: "array", cellDates: true });
+        state.compareExcelWorkbook = wb;
+
+        const wrap = document.getElementById("cmpExcelSheetWrap");
+        const sel = document.getElementById("cmpExcelSheetSelect");
+        sel.innerHTML = wb.SheetNames.map((n) => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
+        wrap.classList.toggle("hidden", wb.SheetNames.length <= 1);
+
+        const defaultSheet = wb.SheetNames.find((n) => /APL|DPS/i.test(n)) || wb.SheetNames[0];
+        sel.value = defaultSheet;
+        onCompareExcelSheetChange(defaultSheet);
+      } catch (err) {
+        document.getElementById("cmpExcelBadge").textContent = "Gagal";
+        showToast("Gagal membaca Excel Compare: " + err.message, "error");
+      }
+    };
+
+    window.onCompareExcelSheetChange = function (sheetName) {
+      if (!state.compareExcelWorkbook || !sheetName) return;
+      const { units } = parseExcelSheetToUnits(state.compareExcelWorkbook, sheetName);
+      state.compareExcelUnits = units;
+      document.getElementById("cmpExcelBadge").textContent = `${units.length} Unit`;
+      document.getElementById("cmpExcelBadge").className = "rounded bg-emerald-600 px-2 py-0.5 text-[10px] font-bold text-white";
+      updateCompareReadyState();
+    };
+
+    window.runComparePdfVsExcel = function () {
+      const pdfUnits = state.comparePdfUnits || [];
+      const excelUnits = state.compareExcelUnits || [];
+      const includeExcelOnly = document.getElementById("cmpIncludeExcelOnlyUnits")?.checked ?? true;
+
+      // Index Excel reservations globally & per unit code
+      const excelByCode = new Map();
+      const excelRsvGlobal = new Map();
+      excelUnits.forEach((eu) => {
+        excelByCode.set(eu.code.toUpperCase(), eu);
+        [...(eu.psRsv || []), ...(eu.backlog || []), ...(eu.midlife || [])].forEach((r) => {
+          if (r.no) excelRsvGlobal.set(r.no, r);
+        });
+      });
+
+      let matchedRsvCount = 0;
+      let pdfOnlyBelumCekCount = 0;
+      let excelExtraRsvCount = 0;
+      const mergedUnits = [];
+      const usedCodes = new Set();
+
+      pdfUnits.forEach((pu) => {
+        const codeKey = pu.code.toUpperCase();
+        usedCodes.add(codeKey);
+        const eu = excelByCode.get(codeKey);
+
+        const seenRsvNos = new Set();
+        const mergeList = (pdfArr, excelArr) => {
+          const out = [];
+          (pdfArr || []).forEach((pr) => {
+            if (!pr.no || seenRsvNos.has(pr.no)) return;
+            seenRsvNos.add(pr.no);
+            const matchInExcel = (excelArr || []).find((er) => er.no === pr.no) || excelRsvGlobal.get(pr.no);
+            if (matchInExcel) {
+              matchedRsvCount++;
+              out.push(normalizeRsv({ ...matchInExcel }));
+            } else {
+              pdfOnlyBelumCekCount++;
+              out.push(normalizeRsv({ ...pr, status: "BP", spbOk: false }));
+            }
+          });
+          (excelArr || []).forEach((er) => {
+            if (!er.no || seenRsvNos.has(er.no)) return;
+            seenRsvNos.add(er.no);
+            excelExtraRsvCount++;
+            out.push(normalizeRsv({ ...er }));
+          });
+          return out;
+        };
+
+        const psRsv = mergeList(pu.psRsv, eu?.psRsv);
+        const backlog = mergeList(pu.backlog, eu?.backlog);
+        const midlife = mergeList(pu.midlife, eu?.midlife);
+
+        mergedUnits.push({
+          id: uid(),
+          plant: eu?.plant || pu.plant,
+          code: pu.code,
+          ps: pu.ps || eu?.ps || "250",
+          time: pu.time !== "-" ? pu.time : (eu?.time || "-"),
+          cluster: pu.cluster || eu?.cluster || "MTBU",
+          psRsv,
+          backlog,
+          midlife,
+          ket: eu?.ket || pu.ket || ""
+        });
+      });
+
+      let excelOnlyUnitCount = 0;
+      if (includeExcelOnly) {
+        excelUnits.forEach((eu) => {
+          const codeKey = eu.code.toUpperCase();
+          if (!usedCodes.has(codeKey)) {
+            excelOnlyUnitCount++;
+            mergedUnits.push({
+              ...JSON.parse(JSON.stringify(eu)),
+              id: uid()
+            });
+          }
+        });
+      }
+
+      state.importDraftUnits = mergedUnits;
+
+      const summaryBox = document.getElementById("compareSummaryBox");
+      summaryBox.innerHTML = `
+        <div class="rounded-xl border border-emerald-200 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-950/30 p-2.5">
+          <div class="text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-300">Match PDF &amp; Excel</div>
+          <div class="text-lg font-extrabold text-emerald-800 dark:text-emerald-200 tabular-nums">${matchedRsvCount} rsv</div>
+        </div>
+        <div class="rounded-xl border border-rose-200 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-950/30 p-2.5">
+          <div class="text-[10px] font-bold uppercase text-rose-700 dark:text-rose-300">PDF Only (Belum Cek)</div>
+          <div class="text-lg font-extrabold text-rose-800 dark:text-rose-200 tabular-nums">${pdfOnlyBelumCekCount} rsv</div>
+        </div>
+        <div class="rounded-xl border border-indigo-200 dark:border-indigo-500/40 bg-indigo-50 dark:bg-indigo-950/30 p-2.5">
+          <div class="text-[10px] font-bold uppercase text-indigo-700 dark:text-indigo-300">Tambahan dari Excel</div>
+          <div class="text-lg font-extrabold text-indigo-800 dark:text-indigo-200 tabular-nums">${excelExtraRsvCount} rsv</div>
+        </div>
+        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-2.5">
+          <div class="text-[10px] font-bold uppercase text-slate-500">Total Unit Gabungan</div>
+          <div class="text-lg font-extrabold text-slate-900 dark:text-white tabular-nums">${mergedUnits.length} unit</div>
+        </div>
+      `;
+      summaryBox.classList.remove("hidden");
+      renderImportPreview();
+      showToast(`Compare selesai! ${matchedRsvCount} rsv match, ${pdfOnlyBelumCekCount} rsv Belum Cek.`, "success");
     };
 
     window.parsePastedText = function () {
       const raw = document.getElementById("pasteRawInput").value.trim();
-      if (!raw) { showToast("Tempel data terlebih dahulu.", "warning"); return; }
+      if (!raw) {
+        showToast("Tempelkan data unit terlebih dahulu.", "warning");
+        return;
+      }
       const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
       const units = [];
-
       lines.forEach((line) => {
-        const cols = line.split(/\t|\s{2,}/).map((c) => c.trim()).filter(Boolean);
-        if (cols.length === 0) return;
-        const code = cols[0].toUpperCase();
-        if (!/[A-Z]+\d+/.test(code)) return;
-        const ps = cols[1] || "-";
-        const time = cols[2] || "-";
-        const rsvNums = line.match(/\b\d{6,8}\b/g) || [];
+        const cols = line.split(/\t+/).map((c) => c.trim());
+        const parts = cols.length >= 2 ? cols : line.split(/\s+/);
+        const code = (parts[0] || "").toUpperCase();
+        if (!/^[A-Z]{2,3}\d{2,4}[A-Z]?$/.test(code)) return;
+
+        const ps = (parts[1] || "250").toUpperCase();
+        const time = parts[2] || "-";
+        const nums = line.match(/\b(\d{6,8})\b/g) || [];
+        const uniqueNums = [...new Set(nums)];
+        const psRsv = uniqueNums.length > 0 ? [normalizeRsv({ no: uniqueNums[0], status: "BP" })] : [];
+        const backlog = uniqueNums.slice(1).map((n) => normalizeRsv({ no: n, status: "BP" }));
+
         units.push({
+          id: uid(),
           plant: detectPlantFromCode(code),
           code,
           ps,
           time,
           cluster: /^(WP|GS|LO|TF)/.test(code) ? "SSE" : "MTBU",
-          psRsv: rsvNums[0] ? [normalizeRsv({ no: rsvNums[0], status: "BP" })] : [],
-          backlog: rsvNums.slice(1).map((n) => normalizeRsv({ no: n, status: "BP" })),
+          psRsv,
+          backlog,
           midlife: [],
           ket: ""
         });
@@ -2673,37 +3127,41 @@ function doPost(e) {
 
       state.importDraftUnits = units;
       renderImportPreview();
+      showToast(`Berhasil membaca ${units.length} unit dari teks paste.`, units.length > 0 ? "success" : "warning");
     };
 
     function renderImportPreview() {
       const sec = document.getElementById("importPreviewSection");
       const body = document.getElementById("importPreviewBody");
-      const cnt = document.getElementById("importDraftCount");
+      const countEl = document.getElementById("importDraftCount");
       const btn = document.getElementById("confirmImportBtn");
 
-      cnt.textContent = String(state.importDraftUnits.length);
-      btn.disabled = state.importDraftUnits.length === 0;
-      sec.classList.toggle("hidden", state.importDraftUnits.length === 0);
+      const list = state.importDraftUnits || [];
+      countEl.textContent = String(list.length);
+      sec.classList.toggle("hidden", list.length === 0);
+      btn.disabled = list.length === 0;
 
-      body.innerHTML = state.importDraftUnits
+      body.innerHTML = list
         .map((u, idx) => {
-          const psVal = (u.psRsv || []).map((r) => r.no).join(" ");
-          const bcsVal = (u.backlog || []).map((r) => r.no).join(" ");
+          const psVal = (u.psRsv || []).map((r) => r.no).join(", ");
+          const bcsVal = (u.backlog || []).map((r) => r.no).join(", ");
           return `
-            <tr class="bg-white dark:bg-slate-900">
+            <tr class="bg-white dark:bg-slate-900 text-[11px]">
               <td class="px-2 py-1.5">
-                <select onchange="state.importDraftUnits[${idx}].plant=this.value" class="rounded border border-slate-200 dark:border-slate-700 bg-transparent px-1 py-0.5 text-[11px] font-bold">
+                <select onchange="updateImportDraftCell(${idx},'plant',this.value)" class="rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-1 py-0.5 text-[11px] font-bold">
                   <option value="PLANT 1" ${u.plant === "PLANT 1" ? "selected" : ""}>MTBU 1</option>
                   <option value="PLANT 2" ${u.plant === "PLANT 2" ? "selected" : ""}>MTBU 2</option>
                 </select>
               </td>
-              <td class="px-2 py-1.5 font-extrabold">${escapeHtml(u.code)}</td>
-              <td class="px-2 py-1.5"><input value="${escapeHtml(u.ps)}" onchange="state.importDraftUnits[${idx}].ps=this.value" class="w-14 rounded border border-slate-200 dark:border-slate-700 bg-transparent px-1 py-0.5 text-[11px]" /></td>
-              <td class="px-2 py-1.5"><input value="${escapeHtml(u.time)}" onchange="state.importDraftUnits[${idx}].time=this.value" class="w-14 rounded border border-slate-200 dark:border-slate-700 bg-transparent px-1 py-0.5 text-[11px]" /></td>
-              <td class="px-2 py-1.5"><input value="${escapeHtml(u.cluster)}" onchange="state.importDraftUnits[${idx}].cluster=this.value" class="w-20 rounded border border-slate-200 dark:border-slate-700 bg-transparent px-1 py-0.5 text-[11px]" /></td>
-              <td class="px-2 py-1.5"><input value="${escapeHtml(psVal)}" onchange="updateDraftRsv(${idx},'psRsv',this.value)" class="w-24 rounded border border-slate-200 dark:border-slate-700 bg-transparent px-1 py-0.5 font-mono text-[11px]" /></td>
-              <td class="px-2 py-1.5"><input value="${escapeHtml(bcsVal)}" onchange="updateDraftRsv(${idx},'backlog',this.value)" class="w-36 rounded border border-slate-200 dark:border-slate-700 bg-transparent px-1 py-0.5 font-mono text-[11px]" /></td>
-              <td class="px-2 py-1.5 text-center"><button type="button" onclick="state.importDraftUnits.splice(${idx},1);renderImportPreview();" class="text-rose-500 hover:text-rose-700 cursor-pointer"><i data-lucide="x" class="h-3.5 w-3.5"></i></button></td>
+              <td class="px-2 py-1.5"><input type="text" value="${escapeHtml(u.code)}" onchange="updateImportDraftCell(${idx},'code',this.value)" class="w-20 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-1.5 py-0.5 font-bold uppercase" /></td>
+              <td class="px-2 py-1.5"><input type="text" value="${escapeHtml(u.ps)}" onchange="updateImportDraftCell(${idx},'ps',this.value)" class="w-12 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-1 py-0.5 text-center" /></td>
+              <td class="px-2 py-1.5"><input type="text" value="${escapeHtml(u.time)}" onchange="updateImportDraftCell(${idx},'time',this.value)" class="w-14 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-1 py-0.5 text-center" /></td>
+              <td class="px-2 py-1.5"><input type="text" value="${escapeHtml(u.cluster || "")}" onchange="updateImportDraftCell(${idx},'cluster',this.value)" class="w-20 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-1 py-0.5 uppercase" /></td>
+              <td class="px-2 py-1.5"><input type="text" value="${escapeHtml(psVal)}" onchange="updateImportDraftCell(${idx},'psRsv',this.value)" class="w-28 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-1.5 py-0.5 font-mono" /></td>
+              <td class="px-2 py-1.5"><input type="text" value="${escapeHtml(bcsVal)}" onchange="updateImportDraftCell(${idx},'backlog',this.value)" class="w-36 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-1.5 py-0.5 font-mono" /></td>
+              <td class="px-2 py-1.5 text-center">
+                <button type="button" onclick="removeImportDraftRow(${idx})" class="text-rose-500 hover:text-rose-700 cursor-pointer"><i data-lucide="trash-2" class="h-3.5 w-3.5"></i></button>
+              </td>
             </tr>
           `;
         })
@@ -2711,15 +3169,31 @@ function doPost(e) {
       lucide.createIcons();
     }
 
-    window.updateDraftRsv = function (idx, cat, val) {
-      const nums = String(val || "").trim().split(/[\s,;]+/).filter(Boolean);
-      state.importDraftUnits[idx][cat] = nums.map((n) => normalizeRsv({ no: n, status: "BP" }));
+    window.updateImportDraftCell = function (idx, field, val) {
+      const u = state.importDraftUnits[idx];
+      if (!u) return;
+      if (field === "psRsv" || field === "backlog") {
+        const nums = String(val || "").split(/[\s,;\/]+/).filter(Boolean);
+        u[field] = nums.map((n) => {
+          const existing = (u[field] || []).find((r) => r.no === n);
+          return existing || normalizeRsv({ no: n, status: "BP" });
+        });
+      } else {
+        u[field] = String(val || "").trim().toUpperCase();
+      }
+    };
+
+    window.removeImportDraftRow = function (idx) {
+      state.importDraftUnits.splice(idx, 1);
+      renderImportPreview();
     };
 
     window.confirmImportDraft = async function () {
-      if (state.importDraftUnits.length === 0) return;
+      const draft = state.importDraftUnits || [];
+      if (draft.length === 0) return;
+
       const targetDate = document.getElementById("importTargetDate").value || state.activeDate;
-      const mode = document.getElementById("importModeSelect").value;
+      const mode = document.getElementById("importModeSelect").value || "merge";
 
       if (!state.plans[targetDate]) {
         state.plans[targetDate] = {
@@ -2729,29 +3203,37 @@ function doPost(e) {
           units: []
         };
       }
+
       state.activeDate = targetDate;
       const plan = state.plans[targetDate];
-      pushUndoSnapshot(`Import ${state.importDraftUnits.length} unit (${mode})`);
+      pushUndoSnapshot(`Import ${draft.length} unit (${mode})`);
 
       if (mode === "replace") {
-        plan.units = state.importDraftUnits.map((u) => ({ ...u, id: uid() }));
+        plan.units = JSON.parse(JSON.stringify(draft));
       } else {
-        state.importDraftUnits.forEach((incoming) => {
-          const existing = plan.units.find((u) => u.code.toUpperCase() === incoming.code.toUpperCase());
-          if (existing) {
-            existing.plant = incoming.plant;
-            existing.ps = incoming.ps;
-            existing.time = incoming.time;
-            existing.cluster = incoming.cluster || existing.cluster;
-            ["psRsv", "backlog", "midlife"].forEach((cat) => {
-              const curNos = new Set((existing[cat] || []).map((r) => r.no));
-              (incoming[cat] || []).forEach((r) => {
-                if (!curNos.has(r.no)) existing[cat].push(normalizeRsv(r));
-              });
-            });
-            if (incoming.ket && !existing.ket) existing.ket = incoming.ket;
+        const existingMap = new Map(plan.units.map((u) => [u.code.toUpperCase(), u]));
+        draft.forEach((nu) => {
+          const key = nu.code.toUpperCase();
+          const old = existingMap.get(key);
+          if (!old) {
+            plan.units.push(JSON.parse(JSON.stringify(nu)));
           } else {
-            plan.units.push({ ...incoming, id: uid() });
+            old.plant = nu.plant || old.plant;
+            old.ps = nu.ps || old.ps;
+            old.time = nu.time !== "-" ? nu.time : old.time;
+            old.cluster = nu.cluster || old.cluster;
+            if (nu.ket) old.ket = nu.ket;
+
+            const mergeUnique = (oldArr, newArr) => {
+              const out = [...(oldArr || [])];
+              (newArr || []).forEach((nr) => {
+                if (!out.some((or) => or.no === nr.no)) out.push(normalizeRsv(nr));
+              });
+              return out;
+            };
+            old.psRsv = mergeUnique(old.psRsv, nu.psRsv);
+            old.backlog = mergeUnique(old.backlog, nu.backlog);
+            old.midlife = mergeUnique(old.midlife, nu.midlife);
           }
         });
       }
@@ -2760,58 +3242,72 @@ function doPost(e) {
       renderDateDropdown();
       renderAll();
       closeModal("uploadModal");
-      showToast(`Berhasil mengimpor ${state.importDraftUnits.length} unit ke ${formatIndonesianDate(targetDate)}.`, "success");
+      showToast(`Berhasil menyimpan ${draft.length} unit ke tanggal ${formatIndonesianDate(targetDate)}!`, "success");
     };
 
-    // ==================== QUICK ADD & EDIT RESERVASI ====================
+    // ==================== QUICK ADD & QUICK EDIT RESERVASI ====================
     window.openQuickAddRsv = function (unitId, category) {
+      if (!isAdminMode()) return;
       const plan = getActivePlan();
       const unit = plan.units.find((u) => u.id === unitId);
       if (!unit) return;
+
       state.quickAddCtx = { unitId, category };
-      const label = category === "psRsv" ? "Reservasi PS" : category === "backlog" ? "Reservasi BCS (Backlog)" : "Reservasi Tambahan / Midlife";
-      document.getElementById("qaTitle").textContent = `Tambah ${label}`;
-      document.getElementById("qaSubtitle").textContent = `Unit: ${unit.code} (PS ${unit.ps})`;
+      const labelMap = { psRsv: "Reservasi PS", backlog: "Reservasi BCS (Backlog)", midlife: "Reservasi Tambahan / Midlife" };
+      document.getElementById("qaTitle").textContent = `Tambah ${labelMap[category] || "Reservasi"}`;
+      document.getElementById("qaSubtitle").textContent = `Unit: ${unit.code} (PS ${unit.ps} | ${unit.plant === "PLANT 1" ? "MTBU 1" : "MTBU 2"})`;
       document.getElementById("qaNumbers").value = "";
       document.getElementById("qaPic").value = "";
       document.getElementById("qaNote").value = "";
       document.getElementById("qaParsedPreview").classList.add("hidden");
-      selectQuickAddStatus("ADA", true);
+
+      selectQuickAddStatus(category === "psRsv" ? "ADA" : "ADA", category !== "psRsv");
       openModal("quickAddRsvModal");
       setTimeout(() => document.getElementById("qaNumbers").focus(), 80);
     };
 
     window.selectQuickAddStatus = function (status, spbOk) {
-      state.quickAddStatus = { status, spbOk };
+      state.quickAddStatus = { status, spbOk: Boolean(spbOk) };
       const activeKey = status === "ADA" && spbOk ? "ADA_SPB" : status === "SUDAH SUPPLY" ? "SUPPLY" : status;
       document.querySelectorAll(".qa-status-btn").forEach((b) => {
         const active = b.dataset.qaSt === activeKey;
         b.className = `qa-status-btn rounded-lg border px-2.5 py-1.5 text-[11px] font-bold cursor-pointer ${
           active
             ? "border-indigo-600 bg-indigo-600 text-white"
-            : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200"
+            : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50"
         }`;
       });
     };
 
     window.saveQuickAddRsv = async function () {
       if (!state.quickAddCtx) return;
-      const nums = document.getElementById("qaNumbers").value.trim().split(/[\s,;\/]+/).filter(Boolean);
-      if (nums.length === 0) { showToast("Masukkan minimal 1 nomor reservasi.", "warning"); return; }
+      const { unitId, category } = state.quickAddCtx;
+      const raw = document.getElementById("qaNumbers").value.trim();
+      const nums = [...new Set(raw.split(/[\s,;\/]+/).filter(Boolean))];
+      if (nums.length === 0) {
+        showToast("Masukkan minimal 1 nomor reservasi.", "warning");
+        return;
+      }
 
       const plan = getActivePlan();
-      const unit = plan.units.find((u) => u.id === state.quickAddCtx.unitId);
+      const unit = plan.units.find((u) => u.id === unitId);
       if (!unit) return;
 
-      pushUndoSnapshot(`Tambah ${nums.length} rsv ke ${unit.code}`);
+      pushUndoSnapshot(`Tambah ${nums.length} rsv (${category}) ke ${unit.code}`);
+      if (!Array.isArray(unit[category])) unit[category] = [];
       const pic = document.getElementById("qaPic").value.trim();
       const note = document.getElementById("qaNote").value.trim();
-      if (!Array.isArray(unit[state.quickAddCtx.category])) unit[state.quickAddCtx.category] = [];
 
       nums.forEach((no) => {
-        unit[state.quickAddCtx.category].push(normalizeRsv({
-          no, status: state.quickAddStatus.status, spbOk: state.quickAddStatus.spbOk, pic, note
-        }));
+        if (!unit[category].some((r) => r.no === no)) {
+          unit[category].push(normalizeRsv({
+            no,
+            status: state.quickAddStatus.status,
+            spbOk: state.quickAddStatus.spbOk,
+            pic,
+            note
+          }));
+        }
       });
 
       await persistPlan(plan);
@@ -2820,17 +3316,18 @@ function doPost(e) {
       showToast(`${nums.length} reservasi ditambahkan ke ${unit.code}.`, "success");
     };
 
-    window.openQuickEditRsv = function (unitId, category, rsvIndex, defaultTab = "status") {
+    window.openQuickEditRsv = function (unitId, category, idx, initialTab = "status") {
+      if (!isAdminMode()) return;
       const plan = getActivePlan();
       const unit = plan.units.find((u) => u.id === unitId);
-      const rsv = unit?.[category]?.[rsvIndex];
+      const rsv = unit?.[category]?.[idx];
       if (!unit || !rsv) return;
 
-      state.quickEditCtx = { unitId, category, rsvIndex };
-      state.qeDraftItems = JSON.parse(JSON.stringify(rsv.items || []));
+      state.quickEditCtx = { unitId, category, idx };
+      state.qeDraftItems = JSON.parse(JSON.stringify(Array.isArray(rsv.items) ? rsv.items : []));
 
       document.getElementById("qeTitle").textContent = `Edit Reservasi ${rsv.no}`;
-      document.getElementById("qeSubtitle").textContent = `Unit: ${unit.code} — ${category === "psRsv" ? "PS RSV" : category === "backlog" ? "BCS" : "Tambahan"}`;
+      document.getElementById("qeSubtitle").textContent = `Unit: ${unit.code} (PS ${unit.ps})`;
       document.getElementById("qeNo").value = rsv.no || "";
       document.getElementById("qeStatus").value = rsv.status || "BP";
       document.getElementById("qeSpbOk").checked = Boolean(rsv.spbOk);
@@ -2840,39 +3337,44 @@ function doPost(e) {
       document.getElementById("qeItemsPaste").value = "";
 
       renderQeItemsList();
-      switchQeTab(defaultTab);
+      switchQeTab(initialTab);
       openModal("quickEditRsvModal");
     };
 
     window.switchQeTab = function (tab) {
       document.querySelectorAll(".qe-tab-btn").forEach((b) => {
         const active = b.dataset.qeTab === tab;
-        b.className = `qe-tab-btn pb-2.5 border-b-2 cursor-pointer ${active ? "border-indigo-600 text-indigo-600 dark:text-indigo-400" : "border-transparent text-slate-500"}`;
+        b.className = `qe-tab-btn pb-2.5 border-b-2 cursor-pointer ${
+          active
+            ? "border-indigo-600 text-indigo-600 dark:text-indigo-400"
+            : "border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+        }`;
       });
       document.getElementById("qeTabStatus").classList.toggle("hidden", tab !== "status");
       document.getElementById("qeTabItems").classList.toggle("hidden", tab !== "items");
     };
 
     function renderQeItemsList() {
-      document.getElementById("qeItemCountBadge").textContent = String(state.qeDraftItems.length);
+      const list = state.qeDraftItems || [];
+      document.getElementById("qeItemCountBadge").textContent = String(list.length);
       const wrap = document.getElementById("qeItemsList");
-      if (state.qeDraftItems.length === 0) {
-        wrap.innerHTML = `<p class="text-[11px] text-slate-400 text-center py-3">Belum ada catatan item manual.</p>`;
+      if (list.length === 0) {
+        wrap.innerHTML = `<p class="text-center text-slate-400 py-4">Belum ada catatan item manual.</p>`;
         return;
       }
-      wrap.innerHTML = state.qeDraftItems
+      wrap.innerHTML = list
         .map((it, i) => `
-          <div class="grid grid-cols-12 gap-1.5 items-center rounded-lg border border-slate-200 dark:border-slate-700 p-2">
-            <input value="${escapeHtml(it.itemNo || "")}" placeholder="Item" onchange="state.qeDraftItems[${i}].itemNo=this.value" class="col-span-2 rounded border border-slate-200 dark:border-slate-700 bg-transparent px-1.5 py-1 text-[11px]" />
-            <input value="${escapeHtml(it.partNo || "")}" placeholder="Part No" onchange="state.qeDraftItems[${i}].partNo=this.value" class="col-span-3 rounded border border-slate-200 dark:border-slate-700 bg-transparent px-1.5 py-1 font-mono text-[11px]" />
-            <input value="${escapeHtml(it.desc || "")}" placeholder="Deskripsi" onchange="state.qeDraftItems[${i}].desc=this.value" class="col-span-3 rounded border border-slate-200 dark:border-slate-700 bg-transparent px-1.5 py-1 text-[11px]" />
-            <input value="${escapeHtml(it.qty || "1")}" placeholder="Qty" onchange="state.qeDraftItems[${i}].qty=this.value" class="col-span-1 rounded border border-slate-200 dark:border-slate-700 bg-transparent px-1 py-1 text-center text-[11px]" />
-            <select onchange="state.qeDraftItems[${i}].status=this.value" class="col-span-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-1 py-1 text-[10px] font-bold">
+          <div class="grid grid-cols-12 gap-1.5 items-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 p-2">
+            <input type="text" value="${escapeHtml(it.itemNo || "")}" placeholder="Item" onchange="updateQeItemField(${i},'itemNo',this.value)" class="col-span-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 font-mono text-[11px]" />
+            <input type="text" value="${escapeHtml(it.partNo || "")}" placeholder="Part No" onchange="updateQeItemField(${i},'partNo',this.value)" class="col-span-3 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 font-mono text-[11px]" />
+            <input type="text" value="${escapeHtml(it.desc || "")}" placeholder="Deskripsi" onchange="updateQeItemField(${i},'desc',this.value)" class="col-span-3 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 text-[11px]" />
+            <input type="text" value="${escapeHtml(it.qty || "1")}" placeholder="Qty" onchange="updateQeItemField(${i},'qty',this.value)" class="col-span-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-1 py-1 text-center text-[11px]" />
+            <select onchange="updateQeItemField(${i},'status',this.value)" class="col-span-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-1 py-1 text-[10px] font-bold">
               <option value="ADA" ${it.status === "ADA" ? "selected" : ""}>ADA</option>
-              <option value="KOSONG" ${it.status === "KOSONG" ? "selected" : ""}>KOSONG</option>
               <option value="PARSIAL" ${it.status === "PARSIAL" ? "selected" : ""}>PARSIAL</option>
+              <option value="KOSONG" ${it.status === "KOSONG" ? "selected" : ""}>KOSONG</option>
             </select>
-            <button type="button" onclick="state.qeDraftItems.splice(${i},1);renderQeItemsList();" class="col-span-1 text-rose-500 hover:text-rose-700 flex justify-center cursor-pointer"><i data-lucide="x" class="h-3.5 w-3.5"></i></button>
+            <button type="button" onclick="removeQeItem(${i})" class="col-span-1 text-center text-rose-500 hover:text-rose-700 cursor-pointer"><i data-lucide="trash-2" class="h-3.5 w-3.5 inline"></i></button>
           </div>
         `)
         .join("");
@@ -2880,124 +3382,176 @@ function doPost(e) {
     }
 
     window.addEmptyQeItem = function () {
-      state.qeDraftItems.push({ itemNo: String((state.qeDraftItems.length + 1) * 10), partNo: "", desc: "", qty: "1", uom: "EA", status: "ADA" });
+      state.qeDraftItems.push({ itemNo: "", partNo: "", desc: "", qty: "1", uom: "EA", status: "ADA" });
       renderQeItemsList();
     };
 
     window.parseQeItemsPaste = function () {
       const raw = document.getElementById("qeItemsPaste").value.trim();
       if (!raw) return;
-      raw.split(/\r?\n/).forEach((line) => {
-        const c = line.split(/\t|\|/).map((x) => x.trim());
-        if (c.length >= 2) {
-          state.qeDraftItems.push({
-            itemNo: c[0] || "-",
-            partNo: c[1] || "",
-            desc: c[2] || "",
-            qty: c[3] || "1",
-            uom: c[4] || "EA",
-            status: "ADA"
-          });
-        }
+      const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      lines.forEach((line) => {
+        const cols = line.split(/\t+/).map((c) => c.trim());
+        state.qeDraftItems.push({
+          itemNo: cols[0] || "",
+          partNo: cols[1] || "",
+          desc: cols[2] || line,
+          qty: cols[3] || "1",
+          uom: cols[4] || "EA",
+          status: "ADA"
+        });
       });
       document.getElementById("qeItemsPaste").value = "";
+      renderQeItemsList();
+      showToast(`${lines.length} baris item ditambahkan.`, "success");
+    };
+
+    window.updateQeItemField = function (i, field, val) {
+      if (state.qeDraftItems[i]) state.qeDraftItems[i][field] = val;
+    };
+
+    window.removeQeItem = function (i) {
+      state.qeDraftItems.splice(i, 1);
       renderQeItemsList();
     };
 
     window.saveQuickEditRsv = async function () {
       if (!state.quickEditCtx) return;
+      const { unitId, category, idx } = state.quickEditCtx;
       const plan = getActivePlan();
-      const unit = plan.units.find((u) => u.id === state.quickEditCtx.unitId);
-      const rsv = unit?.[state.quickEditCtx.category]?.[state.quickEditCtx.rsvIndex];
-      if (!rsv) return;
+      const unit = plan.units.find((u) => u.id === unitId);
+      if (!unit || !unit[category]?.[idx]) return;
 
-      pushUndoSnapshot(`Edit reservasi ${rsv.no} (${unit.code})`);
-      rsv.no = document.getElementById("qeNo").value.trim() || rsv.no;
-      rsv.status = document.getElementById("qeStatus").value;
-      rsv.spbOk = document.getElementById("qeSpbOk").checked;
-      rsv.pic = document.getElementById("qePic").value.trim();
-      rsv.note = document.getElementById("qeNote").value.trim();
-      rsv.docUrl = document.getElementById("qeDocUrl").value.trim();
-      rsv.items = state.qeDraftItems;
+      const no = document.getElementById("qeNo").value.trim();
+      if (!no) {
+        showToast("Nomor reservasi tidak boleh kosong.", "warning");
+        return;
+      }
+
+      pushUndoSnapshot(`Edit reservasi ${no} (${unit.code})`);
+      unit[category][idx] = normalizeRsv({
+        no,
+        status: document.getElementById("qeStatus").value,
+        spbOk: document.getElementById("qeSpbOk").checked,
+        pic: document.getElementById("qePic").value.trim(),
+        note: document.getElementById("qeNote").value.trim(),
+        docUrl: document.getElementById("qeDocUrl").value.trim(),
+        items: state.qeDraftItems
+      });
 
       await persistPlan(plan);
       renderAll();
       closeModal("quickEditRsvModal");
-      showToast(`Reservasi ${rsv.no} diperbarui.`, "success");
+      showToast(`Reservasi ${no} diperbarui.`, "success");
     };
 
     window.deleteQuickEditRsv = async function () {
       if (!state.quickEditCtx) return;
+      const { unitId, category, idx } = state.quickEditCtx;
       const plan = getActivePlan();
-      const unit = plan.units.find((u) => u.id === state.quickEditCtx.unitId);
-      if (!unit) return;
-      const removed = unit[state.quickEditCtx.category][state.quickEditCtx.rsvIndex];
-      pushUndoSnapshot(`Hapus reservasi ${removed?.no || ""} (${unit.code})`);
-      unit[state.quickEditCtx.category].splice(state.quickEditCtx.rsvIndex, 1);
+      const unit = plan.units.find((u) => u.id === unitId);
+      if (!unit || !unit[category]?.[idx]) return;
+
+      const removed = unit[category][idx];
+      pushUndoSnapshot(`Hapus reservasi ${removed.no} (${unit.code})`);
+      unit[category].splice(idx, 1);
       await persistPlan(plan);
       renderAll();
       closeModal("quickEditRsvModal");
-      showToast("Nomor reservasi dihapus.", "info");
+      showToast(`Reservasi ${removed.no} dihapus.`, "warning");
     };
 
-    // ==================== CRUD UNIT, KETERANGAN, APPROVAL, RESET ====================
+    // ==================== UNIT, KETERANGAN & NEW PLAN MODALS ====================
     window.openUnitModal = function (unitId) {
-      state.unitModalId = unitId;
-      const plan = getActivePlan();
-      const u = unitId ? plan.units.find((x) => x.id === unitId) : null;
+      if (!isAdminMode()) return;
+      state.unitModalId = unitId || null;
+      const delBtn = document.getElementById("umDeleteBtn");
 
-      document.getElementById("unitModalTitle").textContent = u ? `Edit Unit ${u.code}` : "Tambah Unit Baru";
-      document.getElementById("umCodeUnit").value = u ? u.code : "";
-      document.getElementById("umPlant").value = u ? u.plant : "PLANT 1";
-      document.getElementById("umPsType").value = u ? u.ps : "250";
-      document.getElementById("umTime").value = u ? u.time : "07:00";
-      document.getElementById("umCluster").value = u ? (u.cluster || "MTBU") : "MTBU";
-      document.getElementById("umPsRsvNo").value = u && u.psRsv?.[0] ? u.psRsv[0].no : "";
-      document.getElementById("umKet").value = u ? (u.ket || "") : "";
-      document.getElementById("umDeleteBtn").classList.toggle("hidden", !u);
+      if (unitId) {
+        const unit = getActivePlan().units.find((u) => u.id === unitId);
+        if (!unit) return;
+        document.getElementById("unitModalTitle").textContent = `Edit Unit ${unit.code}`;
+        document.getElementById("umCodeUnit").value = unit.code || "";
+        document.getElementById("umPlant").value = unit.plant || "PLANT 1";
+        document.getElementById("umPsType").value = unit.ps || "";
+        document.getElementById("umTime").value = unit.time || "";
+        document.getElementById("umCluster").value = unit.cluster || "MTBU";
+        document.getElementById("umPsRsvNo").value = (unit.psRsv || []).map((r) => r.no).join(", ");
+        document.getElementById("umKet").value = unit.ket || "";
+        delBtn.classList.remove("hidden");
+      } else {
+        document.getElementById("unitModalTitle").textContent = "Tambah Unit Baru";
+        document.getElementById("umCodeUnit").value = "";
+        document.getElementById("umPlant").value = "PLANT 1";
+        document.getElementById("umPsType").value = "250";
+        document.getElementById("umTime").value = "07:00";
+        document.getElementById("umCluster").value = "MTBU";
+        document.getElementById("umPsRsvNo").value = "";
+        document.getElementById("umKet").value = "";
+        delBtn.classList.add("hidden");
+      }
       openModal("unitModal");
     };
 
     window.saveUnitModal = async function () {
       const code = document.getElementById("umCodeUnit").value.trim().toUpperCase();
-      if (!code) { showToast("Kode Unit wajib diisi.", "warning"); return; }
-      const plant = document.getElementById("umPlant").value;
-      const ps = document.getElementById("umPsType").value.trim() || "-";
-      const time = document.getElementById("umTime").value.trim() || "-";
-      const cluster = document.getElementById("umCluster").value;
-      const psRsvNo = document.getElementById("umPsRsvNo").value.trim();
-      const ket = document.getElementById("umKet").value.trim();
+      if (!code) {
+        showToast("Kode Unit wajib diisi.", "warning");
+        return;
+      }
 
       const plan = getActivePlan();
+      const plant = document.getElementById("umPlant").value;
+      const ps = document.getElementById("umPsType").value.trim().toUpperCase() || "250";
+      const time = document.getElementById("umTime").value.trim() || "-";
+      const cluster = document.getElementById("umCluster").value || "MTBU";
+      const ket = document.getElementById("umKet").value.trim();
+      const psNums = document.getElementById("umPsRsvNo").value.trim().split(/[\s,;\/]+/).filter(Boolean);
+
       if (state.unitModalId) {
-        const u = plan.units.find((x) => x.id === state.unitModalId);
-        if (!u) return;
-        pushUndoSnapshot(`Edit unit ${u.code}`);
-        u.code = code; u.plant = plant; u.ps = ps; u.time = time; u.cluster = cluster; u.ket = ket;
-        if (psRsvNo) {
-          if (u.psRsv.length > 0) u.psRsv[0].no = psRsvNo;
-          else u.psRsv.push(normalizeRsv({ no: psRsvNo, status: "BP" }));
+        const unit = plan.units.find((u) => u.id === state.unitModalId);
+        if (!unit) return;
+        pushUndoSnapshot(`Edit unit ${unit.code}`);
+        unit.code = code;
+        unit.plant = plant;
+        unit.ps = ps;
+        unit.time = time;
+        unit.cluster = cluster;
+        unit.ket = ket;
+        if (psNums.length > 0) {
+          unit.psRsv = psNums.map((no) => (unit.psRsv || []).find((r) => r.no === no) || normalizeRsv({ no, status: "BP" }));
+        } else {
+          unit.psRsv = [];
         }
       } else {
         pushUndoSnapshot(`Tambah unit ${code}`);
         plan.units.push({
-          id: uid(), plant, code, ps, time, cluster,
-          psRsv: psRsvNo ? [normalizeRsv({ no: psRsvNo, status: "BP" })] : [],
-          backlog: [], midlife: [], ket
+          id: uid(),
+          plant,
+          code,
+          ps,
+          time,
+          cluster,
+          psRsv: psNums.map((no) => normalizeRsv({ no, status: "BP" })),
+          backlog: [],
+          midlife: [],
+          ket
         });
       }
+
       await persistPlan(plan);
       renderDateDropdown();
       renderAll();
       closeModal("unitModal");
-      showToast(`Unit ${code} berhasil disimpan.`, "success");
+      showToast(`Data unit ${code} disimpan.`, "success");
     };
 
     window.triggerDeleteFromUnitModal = function () {
       if (!state.unitModalId) return;
-      state.deleteUnitId = state.unitModalId;
-      const u = getActivePlan().units.find((x) => x.id === state.deleteUnitId);
-      document.getElementById("deleteConfirmText").textContent = `Unit ${u?.code || ""} beserta seluruh reservasinya akan dihapus dari tanggal ini.`;
+      const unit = getActivePlan().units.find((u) => u.id === state.unitModalId);
+      if (!unit) return;
+      state.deleteUnitId = unit.id;
+      document.getElementById("deleteConfirmText").textContent = `Apakah Anda yakin ingin menghapus unit ${unit.code} dari jadwal ini?`;
       closeModal("unitModal");
       openModal("deleteConfirmModal");
     };
@@ -3005,65 +3559,101 @@ function doPost(e) {
     window.confirmDeleteUnit = async function () {
       if (!state.deleteUnitId) return;
       const plan = getActivePlan();
-      const idx = plan.units.findIndex((x) => x.id === state.deleteUnitId);
-      if (idx > -1) {
-        const removed = plan.units[idx];
-        pushUndoSnapshot(`Hapus unit ${removed.code}`);
-        plan.units.splice(idx, 1);
-        await persistPlan(plan);
-        renderDateDropdown();
-        renderAll();
-        showToast(`Unit ${removed.code} dihapus.`, "info");
-      }
+      const idx = plan.units.findIndex((u) => u.id === state.deleteUnitId);
+      if (idx === -1) return;
+      const removed = plan.units[idx];
+      pushUndoSnapshot(`Hapus unit ${removed.code}`);
+      plan.units.splice(idx, 1);
+      await persistPlan(plan);
+      renderDateDropdown();
+      renderAll();
       closeModal("deleteConfirmModal");
+      showToast(`Unit ${removed.code} dihapus.`, "warning");
     };
 
     window.openKetModal = function (unitId) {
-      const u = getActivePlan().units.find((x) => x.id === unitId);
-      if (!u) return;
+      if (!isAdminMode()) return;
+      const unit = getActivePlan().units.find((u) => u.id === unitId);
+      if (!unit) return;
       state.ketModalUnitId = unitId;
-      document.getElementById("ketModalTitle").textContent = `Keterangan — ${u.code}`;
-      document.getElementById("ketInput").value = u.ket || "";
+      document.getElementById("ketModalTitle").textContent = `Keterangan — ${unit.code}`;
+      document.getElementById("ketInput").value = unit.ket || "";
       openModal("ketModal");
+      setTimeout(() => document.getElementById("ketInput").focus(), 80);
     };
 
     window.saveKetModal = async function () {
+      if (!state.ketModalUnitId) return;
       const plan = getActivePlan();
-      const u = plan.units.find((x) => x.id === state.ketModalUnitId);
-      if (!u) return;
-      pushUndoSnapshot(`Ubah keterangan ${u.code}`);
-      u.ket = document.getElementById("ketInput").value.trim();
+      const unit = plan.units.find((u) => u.id === state.ketModalUnitId);
+      if (!unit) return;
+      pushUndoSnapshot(`Update keterangan ${unit.code}`);
+      unit.ket = document.getElementById("ketInput").value.trim();
       await persistPlan(plan);
       renderAll();
       closeModal("ketModal");
+      showToast(`Keterangan ${unit.code} diperbarui.`, "success");
+    };
+
+    window.openNewPlanModal = function () {
+      if (!isAdminMode()) return;
+      const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+      document.getElementById("npDateInput").value = tomorrow;
+      document.getElementById("npIssuedInput").value = new Date().toLocaleDateString("id-ID");
+      openModal("newPlanModal");
+    };
+
+    window.createNewPlanDate = async function () {
+      const dt = document.getElementById("npDateInput").value;
+      if (!dt) {
+        showToast("Pilih tanggal Plan Date terlebih dahulu.", "warning");
+        return;
+      }
+      if (!state.plans[dt]) {
+        state.plans[dt] = {
+          planDate: dt,
+          issuedDate: document.getElementById("npIssuedInput").value.trim() || new Date().toLocaleDateString("id-ID"),
+          approvals: createDefaultApprovals(),
+          units: []
+        };
+      }
+      state.activeDate = dt;
+      await persistPlan(state.plans[dt]);
+      renderDateDropdown();
+      renderAll();
+      closeModal("newPlanModal");
+      showToast(`Plan Date ${formatIndonesianDate(dt)} siap digunakan.`, "success");
     };
 
     window.openApprovalModal = function (key) {
       const plan = getActivePlan();
       if (!plan.approvals) plan.approvals = createDefaultApprovals();
-      const ap = plan.approvals[key];
-      if (!ap) return;
+      const item = plan.approvals[key] || { title: key.toUpperCase(), name: "", role: "", signed: false, time: "" };
       state.approvalModalKey = key;
-      document.getElementById("apModalTitle").textContent = `Validasi — ${ap.title}`;
-      document.getElementById("apNameInput").value = ap.name || "";
-      document.getElementById("apRoleInput").value = ap.role || "";
-      document.getElementById("apSignedCheck").checked = Boolean(ap.signed);
+      document.getElementById("apModalTitle").textContent = `Validasi — ${item.title}`;
+      document.getElementById("apNameInput").value = item.name || "";
+      document.getElementById("apRoleInput").value = item.role || "";
+      document.getElementById("apSignedCheck").checked = Boolean(item.signed);
       openModal("approvalModal");
     };
 
     window.saveApprovalModal = async function () {
+      if (!state.approvalModalKey) return;
       const plan = getActivePlan();
-      const ap = plan.approvals?.[state.approvalModalKey];
-      if (!ap) return;
-      pushUndoSnapshot(`Update Sign-Off ${ap.title}`);
-      ap.name = document.getElementById("apNameInput").value.trim().toUpperCase();
-      ap.role = document.getElementById("apRoleInput").value.trim();
-      ap.signed = document.getElementById("apSignedCheck").checked;
-      ap.time = ap.signed ? new Date().toLocaleDateString("id-ID") : "";
+      if (!plan.approvals) plan.approvals = createDefaultApprovals();
+      pushUndoSnapshot(`Update Sign-Off ${state.approvalModalKey}`);
+      const signed = document.getElementById("apSignedCheck").checked;
+      plan.approvals[state.approvalModalKey] = {
+        ...plan.approvals[state.approvalModalKey],
+        name: document.getElementById("apNameInput").value.trim().toUpperCase(),
+        role: document.getElementById("apRoleInput").value.trim(),
+        signed,
+        time: signed ? new Date().toLocaleString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : ""
+      };
       await persistPlan(plan);
       renderAll();
       closeModal("approvalModal");
-      showToast("Sign-Off diperbarui.", "success");
+      showToast("Validasi Sign-Off diperbarui.", "success");
     };
 
     window.openResetPlanModal = function () {
@@ -3073,43 +3663,112 @@ function doPost(e) {
 
     window.executeResetUnitsOnly = async function () {
       const plan = getActivePlan();
-      pushUndoSnapshot(`Kosongkan semua unit (${plan.planDate})`);
+      pushUndoSnapshot(`Kosongkan semua unit tanggal ${plan.planDate}`);
       plan.units = [];
       await persistPlan(plan);
       renderDateDropdown();
       renderAll();
       closeModal("resetPlanModal");
-      showToast(`Seluruh unit pada ${formatIndonesianDate(plan.planDate)} telah dikosongkan.`, "info");
+      showToast("Semua unit pada tanggal ini telah dikosongkan.", "warning");
     };
 
     window.executeDeleteEntirePlanDate = async function () {
-      const dt = state.activeDate;
-      delete state.plans[dt];
+      const targetDate = state.activeDate;
+      delete state.plans[targetDate];
       savePlansToLocal();
-      await deletePlanFromCloud(dt);
+      await deletePlanFromCloud(targetDate);
+
       const remaining = Object.keys(state.plans).sort().reverse();
       if (remaining.length === 0) {
-        state.plans[DEFAULT_PLAN_DATE] = buildSeedPlan20261128();
-        state.activeDate = DEFAULT_PLAN_DATE;
+        const today = new Date().toISOString().slice(0, 10);
+        state.plans[today] = {
+          planDate: today,
+          issuedDate: new Date().toLocaleDateString("id-ID"),
+          approvals: createDefaultApprovals(),
+          units: []
+        };
+        state.activeDate = today;
+        savePlansToLocal();
       } else {
         state.activeDate = remaining[0];
       }
+
       renderDateDropdown();
       renderAll();
       closeModal("resetPlanModal");
-      showToast(`Plan Date ${formatIndonesianDate(dt)} dihapus permanen.`, "info");
+      showToast(`Plan Date ${formatIndonesianDate(targetDate)} telah dihapus permanen.`, "info");
     };
 
-    // ==================== VIEW ISI DETAIL RESERVASI (LIVE SHEET RSV) ====================
+    // ==================== VIEW ISI DETAIL RESERVASI (LIVE SHEET RSV & DATA POSTINGAN) ====================
+    function renderSupplySheetTable(supplyData) {
+      const { cols, rows, keyColIdx, sheetName, fetchedAt } = supplyData;
+      const detailColIndices = cols.map((c, idx) => ({ ...c, idx })).filter((c) => c.idx !== keyColIdx);
+
+      if (rows.length === 0) {
+        return `
+          <div class="rounded-xl border border-dashed border-teal-300 dark:border-teal-500/40 bg-teal-50/40 dark:bg-teal-950/20 px-4 py-3 flex items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-bold text-teal-900 dark:text-teal-200">Status Supply (${escapeHtml(sheetName)}): Belum Ada Data Postingan</p>
+              <p class="text-[11px] text-teal-700/80 dark:text-teal-300/75">Nomor reservasi ini belum tercatat di Kolom A pada sheet <b>${escapeHtml(sheetName)}</b>.</p>
+            </div>
+            <span class="rounded-md bg-slate-200 dark:bg-slate-800 px-2 py-0.5 text-[10px] font-bold text-slate-600 dark:text-slate-300 shrink-0">Belum Postingan</span>
+          </div>
+        `;
+      }
+
+      const headersHtml = detailColIndices.map((c) => `<th class="px-2.5 py-2 whitespace-nowrap">${escapeHtml(c.label)} <span class="opacity-60">(${escapeHtml(c.id)})</span></th>`).join("");
+      const bodyHtml = rows
+        .map((r, rIdx) => {
+          const cells = detailColIndices
+            .map((c) => {
+              const val = r[c.idx] || "-";
+              const up = val.toUpperCase();
+              if (up.includes("SUPPLY") || up.includes("DONE") || up.includes("CLOSE") || up.includes("FULL")) {
+                return `<td class="px-2.5 py-2 whitespace-nowrap"><span class="rounded-md bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300 px-2 py-0.5 text-[10px] font-extrabold">${escapeHtml(val)}</span></td>`;
+              }
+              if (up.includes("OPEN") || up.includes("PARSIAL") || up.includes("PARTIAL") || up.includes("PENDING")) {
+                return `<td class="px-2.5 py-2 whitespace-nowrap"><span class="rounded-md bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300 px-2 py-0.5 text-[10px] font-extrabold">${escapeHtml(val)}</span></td>`;
+              }
+              return `<td class="px-2.5 py-2 text-xs font-medium text-slate-800 dark:text-slate-100">${escapeHtml(val)}</td>`;
+            })
+            .join("");
+          return `<tr class="bg-white dark:bg-slate-900 hover:bg-teal-50/40 dark:hover:bg-teal-950/20 border-b border-slate-100 dark:border-slate-800 last:border-b-0"><td class="px-2 py-2 text-center text-[11px] font-semibold text-slate-400 tabular-nums">${rIdx + 1}</td>${cells}</tr>`;
+        })
+        .join("");
+
+      return `
+        <div class="rounded-xl border border-teal-200 dark:border-teal-500/35 bg-teal-50/35 dark:bg-teal-950/20 p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-teal-800 dark:text-teal-300">
+              <i data-lucide="truck" class="h-3.5 w-3.5"></i>
+              Status Supply — Sheet "${escapeHtml(sheetName)}" (${rows.length} data | Kolom D, E, F, H, L)
+            </span>
+            <span class="text-[10px] text-teal-700/70 dark:text-teal-300/70 tabular-nums">Update: ${escapeHtml(fetchedAt)}</span>
+          </div>
+          <div class="overflow-x-auto rounded-lg border border-teal-200/80 dark:border-slate-700">
+            <table class="w-full text-left border-collapse doc-table">
+              <thead>
+                <tr class="bg-teal-100/80 dark:bg-slate-800 text-[10px] font-bold uppercase text-teal-900 dark:text-teal-200">
+                  <th class="px-2 py-2 text-center w-9">No</th>
+                  ${headersHtml}
+                </tr>
+              </thead>
+              <tbody>${bodyHtml}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
     function renderSheetDetailTable(sheetData) {
       const { cols, rows, keyColIdx, sheetName, fetchedAt } = sheetData;
       const detailColIndices = cols.map((c, idx) => ({ ...c, idx })).filter((c) => c.idx !== keyColIdx);
 
       if (rows.length === 0) {
         return `
-          <div class="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 p-6 text-center">
-            <p class="text-xs font-bold text-slate-700 dark:text-slate-200">Data nomor reservasi ini tidak ditemukan di Sheet "${escapeHtml(sheetName)}"</p>
-            <p class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Pastikan nomor reservasi sudah masuk di Kolom A pada sheet <b>${escapeHtml(sheetName)}</b>, lalu klik <b>Refresh Sheet</b>.</p>
+          <div class="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 p-6 text-center space-y-1.5">
+            <p class="text-xs font-bold text-slate-700 dark:text-slate-200">Data item belum ditemukan di Sheet "${escapeHtml(sheetName)}"</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Pastikan nomor reservasi ini sudah ada di Kolom A pada spreadsheet ALLDATARSVDPS (format Teks Biasa).</p>
           </div>
         `;
       }
@@ -3175,7 +3834,7 @@ function doPost(e) {
       const rsv = unit?.[category]?.[rsvIndex];
       if (!unit || !rsv) return;
 
-      state.detailViewCtx = { planDate: plan.planDate, unitId, category, rsvIndex, lastSheetData: null };
+      state.detailViewCtx = { planDate: plan.planDate, unitId, category, rsvIndex, lastSheetData: null, lastSupplyData: null };
       const catLabel = category === "psRsv" ? "PS RSV" : category === "backlog" ? "BCS / BACKLOG" : "TAMBAHAN";
       const stLabel = rsv.spbOk && rsv.status === "ADA" ? "ADA [SPB OK]" : getStatusDisplayLabel(rsv.status);
 
@@ -3197,6 +3856,10 @@ function doPost(e) {
       if (openSheetBtn && state.rsvSheetConfig?.spreadsheetUrl) {
         openSheetBtn.href = state.rsvSheetConfig.spreadsheetUrl;
       }
+      const openSupplyBtn = document.getElementById("rdvOpenSupplySheetBtn");
+      if (openSupplyBtn && state.supplySheetConfig?.spreadsheetUrl) {
+        openSupplyBtn.href = state.supplySheetConfig.spreadsheetUrl;
+      }
 
       const metaBox = document.getElementById("rdvMetaBox");
       const metaParts = [];
@@ -3214,7 +3877,7 @@ function doPost(e) {
       const manualItems = Array.isArray(rsv.items) ? rsv.items : [];
       const manualContainer = document.getElementById("rdvItemsContainer");
       if (manualItems.length > 0) {
-        const rows = manualItems
+        const rowsHtml = manualItems
           .map((it) => {
             const stCls = it.status === "KOSONG"
               ? "bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300"
@@ -3223,37 +3886,45 @@ function doPost(e) {
                 : "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300";
             return `
               <tr class="bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 last:border-b-0">
-                <td class="px-2.5 py-2 text-center font-mono text-xs text-slate-500 tabular-nums">${escapeHtml(it.itemNo || "-")}</td>
-                <td class="px-2.5 py-2 font-mono text-xs font-bold text-slate-800 dark:text-slate-100 whitespace-nowrap">${escapeHtml(it.partNo || "-")}</td>
-                <td class="px-2.5 py-2 text-xs text-slate-700 dark:text-slate-200">${escapeHtml(it.desc || "-")}</td>
-                <td class="px-2.5 py-2 text-center text-xs font-extrabold text-slate-900 dark:text-white tabular-nums">${escapeHtml(it.qty || "1")}</td>
-                <td class="px-2.5 py-2 text-center text-[11px] font-semibold text-slate-500 uppercase">${escapeHtml(it.uom || "EA")}</td>
+                <td class="px-2.5 py-2 text-center font-mono text-[11px] font-bold">${escapeHtml(it.itemNo || "-")}</td>
+                <td class="px-2.5 py-2 font-mono text-[11px] font-bold">${escapeHtml(it.partNo || "-")}</td>
+                <td class="px-2.5 py-2 text-xs">${escapeHtml(it.desc || "-")}</td>
+                <td class="px-2.5 py-2 text-center font-bold tabular-nums">${escapeHtml(it.qty || "1")} ${escapeHtml(it.uom || "")}</td>
                 <td class="px-2.5 py-2 text-center"><span class="rounded-md px-2 py-0.5 text-[10px] font-extrabold ${stCls}">${escapeHtml(it.status || "ADA")}</span></td>
               </tr>
             `;
           })
           .join("");
         manualContainer.innerHTML = `
-          <div class="text-xs font-bold text-indigo-700 dark:text-indigo-300 pt-1">Catatan Item Tambahan (Input Manual):</div>
-          <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
-            <table class="w-full text-left border-collapse doc-table">
-              <thead>
-                <tr class="bg-slate-100 dark:bg-slate-800 text-[10px] font-bold uppercase text-slate-600 dark:text-slate-300">
-                  <th class="px-2.5 py-2 text-center w-12">Item</th>
-                  <th class="px-2.5 py-2">Part Number</th>
-                  <th class="px-2.5 py-2">Deskripsi Material / Part</th>
-                  <th class="px-2.5 py-2 text-center w-14">Qty</th>
-                  <th class="px-2.5 py-2 text-center w-14">UoM</th>
-                  <th class="px-2.5 py-2 text-center w-20">Status</th>
-                </tr>
-              </thead>
-              <tbody>${rows}</tbody>
-            </table>
+          <div class="space-y-1.5">
+            <div class="text-xs font-bold text-slate-700 dark:text-slate-200">Catatan Item Manual (${manualItems.length} item)</div>
+            <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+              <table class="w-full text-left border-collapse doc-table">
+                <thead>
+                  <tr class="bg-slate-100 dark:bg-slate-800 text-[10px] font-bold uppercase text-slate-600 dark:text-slate-300">
+                    <th class="px-2.5 py-2 text-center w-14">Item</th>
+                    <th class="px-2.5 py-2">Part No</th>
+                    <th class="px-2.5 py-2">Deskripsi</th>
+                    <th class="px-2.5 py-2 text-center w-20">Qty</th>
+                    <th class="px-2.5 py-2 text-center w-24">Status</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
           </div>
         `;
       } else {
         manualContainer.innerHTML = "";
       }
+
+      const supplyContainer = document.getElementById("rdvSupplySheetContainer");
+      supplyContainer.innerHTML = `
+        <div class="flex items-center justify-center gap-2 rounded-xl border border-teal-200/80 dark:border-teal-500/30 bg-teal-50/40 dark:bg-teal-950/25 p-4 text-xs font-bold text-teal-700 dark:text-teal-300">
+          <i data-lucide="loader-2" class="h-4 w-4 animate-spin"></i>
+          <span>Mengecek Status Supply <b class="font-mono">${escapeHtml(rsv.no)}</b> di Sheet "${escapeHtml(state.supplySheetConfig?.sheetName || "Data Postingan")}" (Kolom D, E, F, H, L)...</span>
+        </div>
+      `;
 
       const sheetContainer = document.getElementById("rdvSheetContainer");
       sheetContainer.innerHTML = `
@@ -3265,28 +3936,54 @@ function doPost(e) {
 
       openModal("rsvDetailViewModal");
 
-      try {
-        const sheetData = await fetchRsvDetailFromGoogleSheet(rsv.no, forceRefresh);
-        if (!state.detailViewCtx || state.detailViewCtx.unitId !== unitId || state.detailViewCtx.rsvIndex !== rsvIndex) return;
-        state.detailViewCtx.lastSheetData = sheetData;
-        sheetContainer.innerHTML = renderSheetDetailTable(sheetData);
-        document.getElementById("rdvCopyBtn").classList.toggle("hidden", sheetData.rows.length === 0 && manualItems.length === 0);
-        lucide.createIcons();
-      } catch (err) {
-        console.warn("Gagal mengambil detail dari Google Sheet RSV:", err);
-        const inPreview = isPreviewSandbox();
+      const [supplyRes, rsvRes] = await Promise.allSettled([
+        fetchSupplyStatusFromGoogleSheet(rsv.no, forceRefresh),
+        fetchRsvDetailFromGoogleSheet(rsv.no, forceRefresh)
+      ]);
+
+      if (!state.detailViewCtx || state.detailViewCtx.unitId !== unitId || state.detailViewCtx.rsvIndex !== rsvIndex) return;
+
+      const inPreview = isPreviewSandbox();
+      let hasAnyCopyable = manualItems.length > 0;
+
+      if (supplyRes.status === "fulfilled") {
+        state.detailViewCtx.lastSupplyData = supplyRes.value;
+        supplyContainer.innerHTML = renderSupplySheetTable(supplyRes.value);
+        if (supplyRes.value.rows.length > 0) hasAnyCopyable = true;
+      } else {
+        console.warn("Gagal mengambil Status Supply:", supplyRes.reason);
+        supplyContainer.innerHTML = `
+          <div class="rounded-xl border border-amber-200 dark:border-amber-500/40 bg-amber-50/60 dark:bg-amber-950/30 p-3.5 text-xs space-y-1">
+            <div class="font-bold text-amber-800 dark:text-amber-300">Gagal memuat Status Supply dari Sheet "${escapeHtml(state.supplySheetConfig?.sheetName || "Data Postingan")}"</div>
+            <p class="text-[11px] text-amber-700 dark:text-amber-200/80">
+              ${inPreview
+                ? "Lingkungan Preview membatasi koneksi langsung ke Google Sheets. Saat dibuka di <b>GitHub Pages</b>, Status Supply (Kolom D, E, F, H, L) akan tampil otomatis."
+                : `Detail error: ${escapeHtml(supplyRes.reason?.message || "Koneksi gagal")}. Pastikan akses berbagi Spreadsheet diset ke <b>Siapa saja yang memiliki link (Pelihat / Viewer)</b>.`}
+            </p>
+          </div>
+        `;
+      }
+
+      if (rsvRes.status === "fulfilled") {
+        state.detailViewCtx.lastSheetData = rsvRes.value;
+        sheetContainer.innerHTML = renderSheetDetailTable(rsvRes.value);
+        if (rsvRes.value.rows.length > 0) hasAnyCopyable = true;
+      } else {
+        console.warn("Gagal mengambil detail dari Google Sheet RSV:", rsvRes.reason);
         sheetContainer.innerHTML = `
           <div class="rounded-xl border border-amber-200 dark:border-amber-500/40 bg-amber-50/60 dark:bg-amber-950/30 p-4 text-xs space-y-1.5">
             <div class="font-bold text-amber-800 dark:text-amber-300">Gagal memuat detail otomatis dari Google Sheet "${escapeHtml(state.rsvSheetConfig?.sheetName || "RSV")}"</div>
             <p class="text-[11px] text-amber-700 dark:text-amber-200/80">
               ${inPreview
                 ? "Lingkungan Preview membatasi koneksi langsung ke Google Sheets. Saat dibuka di <b>GitHub Pages (DPSMTBU-PRO)</b>, data akan langsung tampil otomatis."
-                : `Detail error: ${escapeHtml(err?.message || "Koneksi gagal")}. Pastikan akses berbagi Spreadsheet diset ke <b>Siapa saja yang memiliki link (Pelihat / Viewer)</b> dan nama sheet benar (<b>RSV</b>).`}
+                : `Detail error: ${escapeHtml(rsvRes.reason?.message || "Koneksi gagal")}. Pastikan akses berbagi Spreadsheet diset ke <b>Siapa saja yang memiliki link (Pelihat / Viewer)</b> dan nama sheet benar (<b>RSV</b>).`}
             </p>
           </div>
         `;
-        document.getElementById("rdvCopyBtn").classList.toggle("hidden", manualItems.length === 0);
       }
+
+      document.getElementById("rdvCopyBtn").classList.toggle("hidden", !hasAnyCopyable);
+      lucide.createIcons();
     };
 
     window.refreshRsvDetailFromSheet = function () {
@@ -3316,14 +4013,23 @@ function doPost(e) {
 
     window.copyRsvDetailItems = function () {
       if (!state.detailViewCtx) return;
-      const { planDate, unitId, category, rsvIndex, lastSheetData } = state.detailViewCtx;
+      const { planDate, unitId, category, rsvIndex, lastSheetData, lastSupplyData } = state.detailViewCtx;
       const plan = state.plans[planDate] || getActivePlan();
       const unit = plan?.units?.find((u) => u.id === unitId);
       const rsv = unit?.[category]?.[rsvIndex];
       if (!rsv) return;
 
       const lines = [`*DETAIL RESERVASI ${rsv.no}* (${unit.code} - PS ${unit.ps} | ${formatIndonesianDate(plan.planDate)})`];
+      if (lastSupplyData && lastSupplyData.rows?.length > 0) {
+        lines.push(`*Status Supply (${lastSupplyData.sheetName}):*`);
+        const sCols = lastSupplyData.cols.map((c, idx) => ({ ...c, idx })).filter((c) => c.idx !== lastSupplyData.keyColIdx);
+        lastSupplyData.rows.forEach((row, i) => {
+          const summary = sCols.map((c) => (row[c.idx] ? `${c.label}: ${row[c.idx]}` : "")).filter(Boolean).join(" | ");
+          lines.push(`${i + 1}. ${summary}`);
+        });
+      }
       if (lastSheetData && lastSheetData.rows?.length > 0) {
+        lines.push(`*Isi Item (${lastSheetData.sheetName}):*`);
         const detailCols = lastSheetData.cols.map((c, idx) => ({ ...c, idx })).filter((c) => c.idx !== lastSheetData.keyColIdx);
         lastSheetData.rows.forEach((row, i) => {
           const summary = detailCols.map((c) => (row[c.idx] ? `${c.label}: ${row[c.idx]}` : "")).filter(Boolean).join(" | ");
@@ -3333,7 +4039,8 @@ function doPost(e) {
         rsv.items.forEach((it, i) => {
           lines.push(`${i + 1}. [${it.itemNo || "-"}] ${it.partNo ? `${it.partNo} - ` : ""}${it.desc} (${it.qty} ${it.uom}) — *${it.status}*`);
         });
-      } else {
+      }
+      if (lines.length <= 1) {
         showToast("Belum ada data item untuk disalin.", "warning");
         return;
       }
@@ -3376,7 +4083,7 @@ function doPost(e) {
           const all = [...(u.psRsv || []), ...(u.backlog || []), ...(u.midlife || [])];
           all.forEach((r) => {
             tot++;
-            if (r.status === "SUDAH SUPPLY" || r.status === "ADA") rd++;
+            if (r.status === "SUDAH SUPPLY" || r.status === "ADA" || r.status === "SUDAH CEK") rd++;
           });
         });
         return { tot, rd, pct: tot > 0 ? Math.round((rd / tot) * 100) : 0 };
@@ -3388,7 +4095,7 @@ function doPost(e) {
         [...(u.psRsv || []), ...(u.backlog || []), ...(u.midlife || [])].forEach((r) => {
           totalRsv++;
           if (r.status === "SUDAH SUPPLY") { supply++; ready++; }
-          else if (r.status === "ADA") {
+          else if (r.status === "ADA" || r.status === "SUDAH CEK") {
             ready++;
             if (r.spbOk) spbOk++; else adaOnly++;
           } else if (r.status === "PARTS SM") { partsSm++; }
@@ -3464,6 +4171,9 @@ function doPost(e) {
       if (st === "SUDAH SUPPLY") {
         cls = "border-emerald-200 dark:border-emerald-500/40 bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200";
         tag = `<span class="rounded bg-emerald-600 px-1.5 py-0.5 text-[9px] font-extrabold text-white">SUPPLY</span>`;
+      } else if (st === "SUDAH CEK") {
+        cls = "border-teal-200 dark:border-teal-500/40 bg-teal-50/80 dark:bg-teal-950/40 text-teal-800 dark:text-teal-200";
+        tag = `<span class="rounded bg-teal-600 px-1.5 py-0.5 text-[9px] font-extrabold text-white">Sudah Cek</span>`;
       } else if (st === "ADA" && rsv.spbOk) {
         cls = "border-blue-200 dark:border-blue-500/40 bg-blue-50/80 dark:bg-blue-950/40 text-blue-800 dark:text-blue-200";
         tag = `<span class="rounded bg-blue-600 px-1.5 py-0.5 text-[9px] font-extrabold text-white">SPB OK</span>`;
@@ -3540,13 +4250,13 @@ function doPost(e) {
               const addPsBtn = isAdmin ? `<button type="button" onclick="openQuickAddRsv('${u.id}','psRsv')" class="no-print no-png inline-flex items-center gap-0.5 rounded-md border border-dashed border-slate-300 dark:border-slate-600 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500 dark:text-slate-400 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-300 cursor-pointer">+ PS</button>` : "";
               const addBcsBtn = isAdmin ? `<button type="button" onclick="openQuickAddRsv('${u.id}','backlog')" class="no-print no-png inline-flex items-center gap-0.5 rounded-md border border-dashed border-indigo-300 dark:border-indigo-500/40 bg-white/80 dark:bg-slate-800/80 px-1.5 py-0.5 text-[10px] font-bold text-indigo-600 dark:text-indigo-300 hover:bg-indigo-100/70 dark:hover:bg-indigo-500/20 cursor-pointer">+ BCS</button>` : "";
               const addMlBtn = isAdmin ? `<button type="button" onclick="openQuickAddRsv('${u.id}','midlife')" class="no-print no-png inline-flex items-center gap-0.5 rounded-md border border-dashed border-indigo-300 dark:border-indigo-500/40 bg-white/80 dark:bg-slate-800/80 px-1.5 py-0.5 text-[10px] font-bold text-indigo-600 dark:text-indigo-300 hover:bg-indigo-100/70 dark:hover:bg-indigo-500/20 cursor-pointer">+ Tambahan</button>` : "";
-
+              const isSudahCekKet = String(u.ket || "").toUpperCase().includes("SUDAH CEK");
               const ketCell = isAdmin
                 ? (u.ket
-                    ? `<button type="button" onclick="openKetModal('${u.id}')" class="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-bold cursor-pointer ${isExcluded ? "bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300" : "bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300"}">${highlightText(u.ket, query)}</button>`
+                    ? `<button type="button" onclick="openKetModal('${u.id}')" class="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-bold cursor-pointer ${isExcluded ? "bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300" : isSudahCekKet ? "bg-teal-100 dark:bg-teal-500/20 text-teal-800 dark:text-teal-300" : "bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300"}">${highlightText(u.ket, query)}</button>`
                     : `<button type="button" onclick="openKetModal('${u.id}')" class="no-print no-png text-[11px] text-slate-300 dark:text-slate-600 hover:text-slate-600 dark:hover:text-slate-300 cursor-pointer">+ ket</button>`)
                 : (u.ket
-                    ? `<span class="inline-block text-[11px] font-bold ${isExcluded ? "text-rose-700 dark:text-rose-300" : "text-amber-800 dark:text-amber-300"}">${highlightText(u.ket, query)}</span>`
+                    ? `<span class="inline-block text-[11px] font-bold ${isExcluded ? "text-rose-700 dark:text-rose-300" : isSudahCekKet ? "text-teal-700 dark:text-teal-300" : "text-amber-800 dark:text-amber-300"}">${highlightText(u.ket, query)}</span>`
                     : `<span class="text-[11px] text-slate-400">-</span>`);
 
               return `
