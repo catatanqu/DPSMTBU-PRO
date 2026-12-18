@@ -3074,21 +3074,47 @@ function doPost(e) {
         items.filter((it) => it.y >= topY).forEach((it) => {
           const t = it.str.toUpperCase();
           const xc = it.x + it.w / 2;
-          if (/BCS|BACKLOG/.test(t)) headers.backlog = xc;
-          else if (/MID\s*LIFE|MIDLIFE|TAMBAHAN/.test(t)) headers.midlife = xc;
+          // kolom MO (nomor 8 digit) dan judul grup bukan kolom RSV
+          if (/^MO\b/.test(t) || /PLAN ACTION|PLAN SERVICE|BL\/FUI/.test(t)) return;
+          if (/RESERVATION\s*BACKLOG|RESERVASI.*(BCS|BACKLOG)|RSV.*(BCS|BACKLOG)/.test(t)) headers.backlog = xc;
+          else if (/RSV\s*APL\s*PS/.test(t)) headers.psRsv = xc;
+          else if (/^(BCS|BACKLOG)\b/.test(t) && !/:/.test(t)) headers.backlog = xc;
+          else if (/MID\s*LIFE|MIDLIFE|TAMBAHAN/.test(t) && !/:/.test(t)) headers.midlife = xc;
           else if (/(RSV|RESERVASI)/.test(t) && /\bPS\b|FIX/.test(t)) headers.psRsv = xc;
         });
         if (Object.keys(headers).length > 0) lastHeaders = headers;
         const usedHeaders = Object.keys(headers).length > 0 ? headers : lastHeaders;
 
         // ---- 3. Kumpulkan semua nomor RSV per baris unit ----
+        // batas baris tabel: baris pertama kolom detail ("BACKLOG :", "BAP", "WORKSHOP ...") menandai awal tiap unit
+        const secTopRe = /^(?:[A-E]\s*\.\s*)?BACKLOG\s*:/i;
+        const secXs = items.filter((it) => secTopRe.test(it.str)).map((it) => it.x);
+        const detX = secXs.length ? Math.min(...secXs) - 8 : null;
+        let tops = [];
+        if (detX !== null) {
+          items.filter((it) => it.x >= detX && (secTopRe.test(it.str) || /^BAP$/i.test(it.str) || /^WORKSHOP\b/i.test(it.str))).forEach((it) => {
+            if (!tops.some((t) => Math.abs(t.y - it.y) < 6)) tops.push({ y: it.y });
+          });
+          tops.sort((a, b) => b.y - a.y);
+        }
+        const pageMinY = Math.min(...items.map((it) => it.y));
+        const usedTops = new Set();
         const rows = anchors.map((cur, idx) => {
           const prevY = idx > 0 ? anchors[idx - 1].y : cur.y + 85;
           const nextY = idx < anchors.length - 1 ? anchors[idx + 1].y : cur.y - 110;
           const yTop = Math.min(cur.y + 65, (cur.y + prevY) / 2 + 8);
           const yBot = Math.max(cur.y - 95, (cur.y + nextY) / 2 - 8);
-          const band = items.filter((it) => it.y <= yTop && it.y >= yBot);
-          const bandText = band.map((b) => b.str).join(" ");
+          const oldBand = items.filter((it) => it.y <= yTop && it.y >= yBot);
+          const bandText = oldBand.map((b) => b.str).join(" ");
+          let band = oldBand;
+          const cand = tops.filter((t) => t.y >= cur.y - 2);
+          const myTop = cand.length ? cand[cand.length - 1] : null;
+          if (myTop && !usedTops.has(myTop.y)) {
+            usedTops.add(myTop.y);
+            const nextTop = tops.filter((t) => t.y < myTop.y - 3)[0];
+            const lowY = nextTop ? nextTop.y + 4 : pageMinY - 1;
+            band = items.filter((it) => it.y <= myTop.y + 4 && it.y > lowY);
+          }
 
           const rsvs = [];
           band.forEach((b) => {
@@ -3102,7 +3128,7 @@ function doPost(e) {
               rsvs.push({ no: m[1], xc: b.x + b.w * frac, y: b.y });
             }
           });
-          return { cur, bandText, rsvs };
+          return { cur, bandText, rsvs, band };
         });
 
         // ---- 4. Tentukan kategori kolom dari posisi X ----
@@ -3152,7 +3178,7 @@ function doPost(e) {
         };
 
         // ---- 5. Susun unit ----
-        rows.forEach(({ cur, bandText, rsvs }) => {
+        rows.forEach(({ cur, bandText, rsvs, band }) => {
           const psMatch = bandText.match(/\b(250|500|750|1000|2000|BAP|OVH)\b/i);
           const timeMatch = bandText.match(/\b([0-2]\d:[0-5]\d)\b/);
           const clMatch = bandText.match(/\b(TAL UTARA|MTBU|MTBS|TSBC|SSE)\b/i);
@@ -3170,8 +3196,21 @@ function doPost(e) {
             };
             unitMap.set(cur.code, u);
           }
+          // judul seksi di kolom detail (BACKLOG / MIDLIFE / ADD ACTIVITY ...) dipakai untuk memisah BCS dan Tambahan
+          const secRe = /^(?:[A-E]\s*\.\s*)?(BACKLOG|MIDLIFE|MID\s*LIFE|FABRIKASI|FAB|FUI|ADD\s*ACTIVITY)\s*:/i;
+          const sections = band.filter((b) => secRe.test(b.str)).map((b) => ({ y: b.y, kind: /BACKLOG/i.test(b.str) ? "backlog" : "midlife" })).sort((a, b) => b.y - a.y);
+          const maxRsvX = rsvs.length ? Math.max(...rsvs.map((r) => r.xc)) : 0;
+          const rsvColCat = (c) => {
+            let cat = catOf(c.xc);
+            if (cat !== "psRsv" && sections.length > 0) {
+              const above = sections.filter((sx) => sx.y >= c.y - 3);
+              const sec = above.length ? above[above.length - 1] : null;
+              cat = sec ? sec.kind : "backlog";
+            }
+            return cat;
+          };
           rsvs.forEach((c) => {
-            const cat = catOf(c.xc);
+            const cat = rsvColCat(c);
             // satu nomor RSV hanya boleh berada di satu kolom dalam satu unit
             if (["psRsv", "backlog", "midlife"].some((k) => u[k].some((r) => r.no === c.no))) return;
             addUnique(u[cat], c.no);
