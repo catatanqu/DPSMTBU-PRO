@@ -34,7 +34,7 @@
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <!-- html2canvas for Download PNG -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  <!-- jsPDF & AutoTable for Download PDF (A4 Portrait) -->
+  <!-- jsPDF & AutoTable for Download PDF (A4 Landscape) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 
@@ -116,7 +116,6 @@
     html.dark .doc-table td { border-color: #334155; }
 
     @media print {
-      @page { size: A4 portrait; margin: 8mm; }
       body { background: #ffffff !important; color: #0f172a !important; font-size: 10px !important; }
       .no-print { display: none !important; }
       .print-only { display: block !important; }
@@ -131,6 +130,188 @@
       }
       .rsv-chip { padding: 1px 4px !important; font-size: 8.5px !important; box-shadow: none !important; }
     }
+    /* ===== Kartu unit & status supply (layout baru) ===== */
+    .unit-card { border-bottom: 1px solid #e2e8f0; }
+    html.dark .unit-card { border-bottom-color: #1e293b; }
+    .unit-card:last-child { border-bottom: 0; }
+    .unit-card.unit-flag { box-shadow: inset 4px 0 0 0 #d946ef; }
+
+    .sup-box { margin-top: 6px; border: 1px solid #99e6dc; background: #f0fdfa; border-radius: 10px; padding: 6px 9px 7px; font-size: 12.5px; line-height: 1.3; }
+    html.dark .sup-box { background: rgba(20,184,166,.10); border-color: rgba(45,212,191,.35); }
+    .sup-box.sup-full { border-color: #86efac; background: #f0fdf4; }
+    html.dark .sup-box.sup-full { background: rgba(34,197,94,.10); border-color: rgba(74,222,128,.35); }
+    .sup-box.sup-part { border-color: #fcd34d; background: #fffbeb; }
+    html.dark .sup-box.sup-part { background: rgba(245,158,11,.10); border-color: rgba(251,191,36,.35); }
+    .sup-box.sup-none { border-style: dashed; color: #475569; font-weight: 600; }
+    html.dark .sup-box.sup-none { color: #cbd5e1; }
+    .sup-box.sup-wait { color: #94a3b8; border-style: dashed; background: transparent; }
+    .sup-box.sup-fail { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #b91c1c; border-color: #fecaca; background: #fef2f2; font-weight: 600; }
+    html.dark .sup-box.sup-fail { background: rgba(244,63,94,.10); color: #fda4af; border-color: rgba(251,113,133,.35); }
+    .sup-retry { border-radius: 6px; background: #e11d48; color: #fff; padding: 1px 8px; font-size: 11.5px; font-weight: 800; cursor: pointer; }
+    .sup-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: #0f766e; }
+    html.dark .sup-head { color: #5eead4; }
+    .sup-full .sup-head { color: #15803d; }
+    html.dark .sup-full .sup-head { color: #86efac; }
+    .sup-part .sup-head { color: #b45309; }
+    html.dark .sup-part .sup-head { color: #fcd34d; }
+    .sup-count { border-radius: 999px; background: rgba(15,23,42,.08); padding: 0 7px; font-size: 10.5px; }
+    html.dark .sup-count { background: rgba(255,255,255,.12); }
+    .sup-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px; margin-top: 6px; padding-top: 6px; border-top: 1px dashed rgba(100,116,139,.35); }
+    .sup-row:first-of-type { border-top: 0; padding-top: 2px; }
+    .sup-cell { min-width: 0; }
+    .sup-wide { grid-column: 1 / -1; }
+    .sup-k { font-size: 10.5px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: #64748b; }
+    html.dark .sup-k { color: #94a3b8; }
+    .sup-v { font-weight: 600; color: #0f172a; overflow-wrap: anywhere; }
+    html.dark .sup-v { color: #f1f5f9; }
+    .sup-badge { display: inline-block; border-radius: 6px; padding: 1px 7px; font-size: 12px; font-weight: 800; }
+    .sup-b-ok { background: #d1fae5; color: #065f46; }
+    .sup-b-warn { background: #fef3c7; color: #92400e; }
+    .sup-b-neutral { background: #e2e8f0; color: #334155; }
+    html.dark .sup-b-ok { background: rgba(16,185,129,.25); color: #6ee7b7; }
+    html.dark .sup-b-warn { background: rgba(245,158,11,.25); color: #fcd34d; }
+    html.dark .sup-b-neutral { background: rgba(148,163,184,.25); color: #e2e8f0; }
+
+    /* ===== Halaman PDF (A4 landscape, dirender offscreen lalu dijadikan PDF) ===== */
+    .pd-page { width: 1123px; height: 794px; box-sizing: border-box; padding: 16px 16px 30px; background: #fff; color: #0f172a; position: relative; overflow: hidden; font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 11px; }
+    .pd-page * { box-sizing: border-box; }
+    .pd-head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #312e81; padding-bottom: 8px; margin-bottom: 8px; }
+    .pd-head h1 { font-size: 17px; font-weight: 800; color: #1e1b4b; margin: 0; letter-spacing: .01em; }
+    .pd-head p { margin: 2px 0 0; font-size: 11px; color: #475569; }
+    .pd-head .pd-date { text-align: right; font-size: 11px; color: #334155; }
+    .pd-head .pd-date b { font-size: 13px; color: #1e1b4b; }
+    .pd-mini { display: flex; justify-content: space-between; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; margin-bottom: 6px; font-size: 10.5px; color: #475569; font-weight: 700; }
+    .pd-kpi { display: flex; gap: 6px; margin-bottom: 8px; }
+    .pd-kpi div { flex: 1; border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 8px; background: #f8fafc; }
+    .pd-kpi span { display: block; font-size: 9px; font-weight: 800; text-transform: uppercase; color: #64748b; letter-spacing: .04em; }
+    .pd-kpi b { font-size: 15px; font-weight: 800; color: #0f172a; }
+    .pd-plant { padding: 5px 10px; font-size: 12px; font-weight: 800; color: #fff; border-radius: 6px 6px 0 0; display: flex; justify-content: space-between; }
+    .pd-p1 { background: #312e81; } .pd-p2 { background: #0c4a6e; }
+    .pd-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .pd-table th { background: #e2e8f0; color: #334155; font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; padding: 4px 5px; border: 1px solid #94a3b8; text-align: left; }
+    .pd-table td { overflow-wrap: anywhere; font-size: 11px; border: 1px solid #94a3b8; padding: 3px; vertical-align: top; line-height: 1.4; }
+    .pd-c { text-align: center; }
+    .pd-code { font-size: 14px; font-weight: 800; }
+    .pd-sub { font-size: 9.5px; font-weight: 700; color: #64748b; text-transform: uppercase; }
+    .pd-ps { white-space: nowrap; overflow-wrap: normal; display: inline-block; border: 1px solid #7dd3fc; background: #e0f2fe; color: #0369a1; border-radius: 5px; padding: 1px 6px; font-weight: 800; font-size: 12px; }
+    .pd-cont { font-size: 9px; font-weight: 700; color: #7c3aed; }
+    .pd-rsv { border: 1px solid #cbd5e1; border-left-width: 4px; border-radius: 6px; padding: 4px 6px 5px; margin-bottom: 5px; background: #fff; page-break-inside: avoid; }
+    .pd-rsv:last-child { margin-bottom: 0; }
+    .pd-rline { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; line-height: 1.5; }
+    .pd-no { font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.4; font-weight: 800; }
+    .pd-tag { display: inline-block; border-radius: 4px; color: #fff; padding: 2px 6px 3px; font-size: 9px; font-weight: 800; line-height: 1.3; vertical-align: middle; }
+    .pd-s-bp { border-left-color: #e11d48; background: #fff1f2; } .pd-s-bp .pd-tag { background: #e11d48; }
+    .pd-s-sup { border-left-color: #059669; background: #ecfdf5; } .pd-s-sup .pd-tag { background: #059669; }
+    .pd-s-chk { border-left-color: #0d9488; background: #f0fdfa; } .pd-s-chk .pd-tag { background: #0d9488; }
+    .pd-s-spb { border-left-color: #2563eb; background: #eff6ff; } .pd-s-spb .pd-tag { background: #2563eb; }
+    .pd-s-ada { border-left-color: #0891b2; background: #ecfeff; } .pd-s-ada .pd-tag { background: #0891b2; }
+    .pd-s-psm { border-left-color: #9333ea; background: #faf5ff; } .pd-s-psm .pd-tag { background: #9333ea; }
+    .pd-pic { font-size: 10px; font-weight: 700; color: #047857; margin-top: 1px; }
+    .pd-note { font-size: 10px; font-weight: 800; color: #92400e; background: #fef3c7; border-radius: 4px; padding: 1px 5px; margin-top: 2px; }
+    .pd-flag { display: inline-block; font-size: 9.5px; font-weight: 800; color: #86198f; background: #fae8ff; border: 1px solid #f0abfc; border-radius: 4px; padding: 0 5px; margin-top: 2px; }
+    .pd-sup { margin-top: 3px; border: 1px solid #99e6dc; background: #f0fdfa; border-radius: 4px; padding: 2px 4px 3px; font-size: 8px; line-height: 1.4; }
+    .pd-sup.full { border-color: #86efac; background: #f0fdf4; } .pd-sup.part { border-color: #fcd34d; background: #fffbeb; }
+    .pd-sup.none, .pd-sup.fail { border-style: dashed; color: #475569; font-weight: 700; background: #f8fafc; }
+    .pd-sup-h { display: inline; margin-right: 0; font-size: 7.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; color: #0f766e; margin-right: 4px; }
+    .pd-sup-r { display: flex; flex-wrap: wrap; align-items: center; column-gap: 3px; row-gap: 1px; flex-wrap: nowrap; line-height: 1.45; }
+    .pd-sup-r + .pd-sup-r { border-top: 1px dotted #64748b; margin-top: 2px; padding-top: 2px; }
+    .pd-sup-l { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
+    .pd-sup-l i { font-style: normal; font-size: 6px; font-weight: 700; text-transform: uppercase; color: #64748b; }
+    .pd-sup-l b { font-weight: 700; color: #0f172a; font-size: 7px; }
+    .pd-bd { display: inline-block; border-radius: 3px; padding: 0 3px 1px; font-size: 7px; line-height: 1.3; font-weight: 800; }
+    .pd-bd.ok { background: #d1fae5; color: #065f46; } .pd-bd.warn { background: #fef3c7; color: #92400e; } .pd-bd.neu { background: #e2e8f0; color: #334155; }
+    .pd-ket { font-size: 10.5px; font-weight: 800; color: #92400e; margin-top: 3px; }
+    .pd-ket.rose { color: #be123c; }
+    .pd-sign { margin-top: 10px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; page-break-inside: avoid; }
+    .pd-sign div { border: 1px solid #94a3b8; border-radius: 6px; padding: 5px 8px; text-align: center; min-height: 74px; }
+    .pd-sign span { display: block; font-size: 9.5px; font-weight: 800; text-transform: uppercase; color: #475569; }
+    .pd-sign b { display: block; margin-top: 22px; font-size: 11.5px; }
+    .pd-sign em { display: block; font-style: normal; font-size: 9.5px; color: #64748b; }
+    .pd-sign u { display: block; text-decoration: none; margin-top: 2px; font-size: 9.5px; font-weight: 800; }
+    .pd-foot { position: absolute; left: 16px; right: 16px; bottom: 12px; display: flex; justify-content: space-between; font-size: 9.5px; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 4px; }
+    .pd-legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 9.5px; color: #475569; margin-bottom: 6px; }
+    .pd-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 3px; vertical-align: middle; }
+
+    @media print {
+      @page { size: A4 landscape; margin: 7mm; }
+      .unit-card { display: grid !important; grid-template-columns: 150px minmax(0, 1fr) !important; break-inside: avoid; }
+      .unit-groups { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px !important; padding: 6px !important; }
+      .unit-id { border-right: 1px solid #94a3b8 !important; border-bottom: 0 !important; flex-direction: column !important; align-items: flex-start !important; }
+      .rsv-card { break-inside: avoid; box-shadow: none !important; padding: 3px 6px !important; }
+      .sup-box { font-size: 9px !important; padding: 3px 5px !important; margin-top: 3px !important; }
+      .sup-k { font-size: 8px !important; }
+      .sup-badge { font-size: 9px !important; padding: 0 4px !important; }
+      .sup-retry { display: none !important; }
+    }
+    /* ===== Dashboard visual ===== */
+    body { background-image: radial-gradient(1000px 500px at 8% -10%, rgba(99,102,241,.16), transparent 60%), radial-gradient(900px 500px at 100% 0%, rgba(56,189,248,.16), transparent 60%); background-attachment: fixed; }
+    .dv-hero { text-align: center; padding: 6px 0 4px; }
+    .dv-eyebrow { font-size: 12px; letter-spacing: .5em; font-weight: 700; color: #4f46e5; margin: 0; }
+    .dv-hero h2 { font-size: clamp(30px, 5vw, 52px); font-weight: 900; letter-spacing: -.02em; margin: 2px 0; color: #0f172a; line-height: 1.1; }
+    .dv-hero h2 span { color: #2563eb; }
+    html.dark .dv-hero h2 { color: #f8fafc; } html.dark .dv-hero h2 span { color: #60a5fa; }
+    .dv-tag { font-size: 16px; color: #64748b; margin: 0 0 8px; }
+    .dv-date { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #e2e8f0; background: #fff; border-radius: 12px; padding: 5px 12px; font-size: 13px; font-weight: 700; color: #334155; box-shadow: 0 2px 8px rgba(15,23,42,.05); }
+    html.dark .dv-date { background: #0f172a; border-color: #1e293b; color: #cbd5e1; }
+    .dv-grid4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 14px; }
+    .dv-grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin: 14px 0; }
+    .dv-kpi, .dv-card { background: #fff; border: 1px solid #e8edf5; border-radius: 18px; box-shadow: 0 6px 24px rgba(30,41,99,.07); }
+    html.dark .dv-kpi, html.dark .dv-card { background: #0f172a; border-color: #1e293b; box-shadow: none; }
+    .dv-kpi { display: flex; align-items: center; gap: 14px; padding: 16px 18px; }
+    .dv-ico { flex: 0 0 56px; height: 56px; border-radius: 999px; color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 14px rgba(37,99,235,.25); }
+    .dv-k { display: block; font-size: 13px; font-weight: 600; color: #64748b; }
+    .dv-v { font-size: 32px; font-weight: 800; line-height: 1.15; color: #0f172a; display: flex; align-items: baseline; gap: 8px; }
+    html.dark .dv-v { color: #f8fafc; }
+    .dv-v small { font-size: 13px; font-weight: 800; color: #16a34a; }
+    .dv-s { font-size: 12.5px; color: #94a3b8; }
+    .dv-card { padding: 16px 18px; }
+    .dv-card h3 { font-size: 16px; font-weight: 800; margin: 0 0 12px; color: #0f172a; }
+    html.dark .dv-card h3 { color: #f1f5f9; }
+    .dv-card h3 small { font-size: 11.5px; font-weight: 500; color: #94a3b8; margin-left: 6px; }
+    .dv-prog { margin-bottom: 14px; }
+    .dv-prog-h { display: flex; align-items: baseline; gap: 8px; font-size: 13.5px; }
+    .dv-prog-h b { font-weight: 700; color: #1e293b; } html.dark .dv-prog-h b { color: #e2e8f0; }
+    .dv-prog-h span { color: #94a3b8; font-size: 12px; flex: 1; }
+    .dv-prog-h strong { font-weight: 800; color: #0f172a; } html.dark .dv-prog-h strong { color: #f8fafc; }
+    .dv-track { height: 9px; border-radius: 99px; background: #e8edf5; margin-top: 5px; overflow: hidden; } html.dark .dv-track { background: #1e293b; }
+    .dv-track div { height: 100%; border-radius: 99px; }
+    .dv-donut-wrap { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .dv-donut { width: 150px; height: 150px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex: 0 0 150px; }
+    .dv-donut > div { width: 100px; height: 100px; border-radius: 50%; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; } html.dark .dv-donut > div { background: #0f172a; }
+    .dv-donut b { font-size: 28px; font-weight: 800; line-height: 1; color: #0f172a; } html.dark .dv-donut b { color: #f8fafc; }
+    .dv-donut span { font-size: 11.5px; color: #94a3b8; }
+    .dv-legs { display: grid; gap: 5px; flex: 1; min-width: 130px; }
+    .dv-leg { display: flex; align-items: center; gap: 7px; font-size: 13px; color: #475569; } html.dark .dv-leg { color: #cbd5e1; }
+    .dv-leg b { margin-left: auto; font-weight: 800; }
+    .dv-dot { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 9px; }
+    .dv-attn { display: flex; align-items: center; gap: 9px; padding: 7px 0; border-bottom: 1px solid #eef2f7; font-size: 13px; } html.dark .dv-attn { border-color: #1e293b; }
+    .dv-attn:last-child { border-bottom: 0; }
+    .dv-attn > div { flex: 1; display: flex; flex-direction: column; }
+    .dv-attn b { font-weight: 700; color: #1e293b; } html.dark .dv-attn b { color: #e2e8f0; }
+    .dv-attn span { color: #94a3b8; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dv-attn em { font-style: normal; font-size: 12px; font-weight: 700; color: #64748b; }
+    .dv-bars { display: flex; align-items: flex-end; gap: 18px; min-height: 190px; overflow-x: auto; padding-bottom: 4px; }
+    .dv-bar { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 56px; }
+    .dv-bar-n { font-size: 12px; font-weight: 800; color: #475569; }
+    .dv-bar-col { width: 34px; background: #dbe7ff; border-radius: 8px 8px 4px 4px; display: flex; align-items: flex-end; overflow: hidden; }
+    .dv-bar-fill { width: 100%; background: linear-gradient(180deg,#3b82f6,#2563eb); }
+    .dv-bar b { font-size: 12.5px; color: #1e293b; } html.dark .dv-bar b { color: #e2e8f0; }
+    .dv-bar em { font-style: normal; font-size: 11px; color: #94a3b8; }
+    .soft-card { border-radius: 18px !important; box-shadow: 0 6px 24px rgba(30,41,99,.07) !important; }
+
+    /* ===== Tabel mendatar + status supply 1 baris ===== */
+    .tbl-h { table-layout: fixed; min-width: 1180px; }
+    .tbl-h td, .tbl-h th { overflow-wrap: anywhere; }
+    .rsv-card { padding: 6px 8px !important; }
+    .sup-box { padding: 3px 7px 4px; margin-top: 4px; font-size: 11px; line-height: 1.35; border-radius: 8px; }
+    .sup-box.sup-none, .sup-box.sup-wait { font-size: 11px; padding: 3px 7px; font-weight: 600; }
+    .sup-line { display: flex; flex-wrap: wrap; align-items: center; gap: 1px 8px; }
+    .sup-line + .sup-line { border-top: 1px dotted rgba(100,116,139,.5); margin-top: 3px; padding-top: 3px; }
+    .sup-it { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+    .sup-it i { font-style: normal; font-size: 9px; font-weight: 700; text-transform: uppercase; color: #64748b; }
+    html.dark .sup-it i { color: #94a3b8; }
+    .sup-it b { font-weight: 700; font-size: 11px; color: #0f172a; } html.dark .sup-it b { color: #f1f5f9; }
+    .sup-it .sup-badge { font-size: 10px; padding: 0 5px; }
   </style>
 </head>
 <body class="min-h-screen antialiased">
@@ -295,8 +476,11 @@
       </div>
     </section>
 
+    <section id="dashOverview" class="no-print"></section>
+
     <!-- 4 KARTU RINGKASAN UTAMA (ADMIN ONLY) -->
-    <section class="no-print admin-only space-y-4">
+    <details class="no-print admin-only soft-card rounded-2xl bg-white/70 dark:bg-slate-900/70 p-3"><summary class="cursor-pointer text-sm font-bold text-slate-600 dark:text-slate-300">Ringkasan detail &amp; filter cepat (admin)</summary>
+    <section class="space-y-4 mt-3">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <!-- KPI 1 -->
         <div class="soft-card rounded-2xl border border-slate-200/75 dark:border-slate-800/90 bg-white/95 dark:bg-slate-900/95 p-4 flex flex-col justify-between">
@@ -433,6 +617,7 @@
         </div>
       </div>
     </section>
+    </details>
 
     <!-- RINGKASAN BERSIH MODE UMUM (PUBLIC ONLY) -->
     <section class="no-print public-only hidden soft-card rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3">
@@ -514,7 +699,7 @@
           <button type="button" onclick="copyWhatsAppReport()" class="inline-flex items-center gap-1 rounded-xl border border-emerald-200 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-500/15 px-2.5 py-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 cursor-pointer" title="Salin Rekap Laporan untuk WhatsApp">
             <i data-lucide="message-square" class="h-3.5 w-3.5"></i> Copy WA
           </button>
-          <button type="button" onclick="downloadAsPDF()" id="downloadPdfBtn" class="inline-flex items-center gap-1 rounded-xl border border-rose-200 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/15 px-2.5 py-1.5 text-xs font-bold text-rose-700 dark:text-rose-300 hover:bg-rose-100 cursor-pointer" title="Download Dokumen PDF (A4 Portrait)">
+          <button type="button" onclick="downloadAsPDF()" id="downloadPdfBtn" class="inline-flex items-center gap-1 rounded-xl border border-rose-200 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/15 px-2.5 py-1.5 text-xs font-bold text-rose-700 dark:text-rose-300 hover:bg-rose-100 cursor-pointer" title="Download Dokumen PDF (A4 Landscape)">
             <i data-lucide="file-down" class="h-3.5 w-3.5"></i> PDF
           </button>
           <button type="button" onclick="downloadAsPNG()" id="downloadPngBtn" class="inline-flex items-center gap-1 rounded-xl border border-sky-200 dark:border-sky-500/40 bg-sky-50 dark:bg-sky-500/15 px-2.5 py-1.5 text-xs font-bold text-sky-700 dark:text-sky-300 hover:bg-sky-100 cursor-pointer" title="Download Gambar PNG Siap Cetak">
@@ -523,7 +708,7 @@
           <button type="button" onclick="exportToCSV()" class="admin-only inline-flex items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer" title="Export ke Excel (CSV)">
             <i data-lucide="download" class="h-3.5 w-3.5"></i> CSV
           </button>
-          <button type="button" onclick="window.print()" class="inline-flex items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer" title="Cetak Portrait">
+          <button type="button" onclick="window.print()" class="inline-flex items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer" title="Cetak Landscape">
             <i data-lucide="printer" class="h-3.5 w-3.5"></i> Print
           </button>
           <button type="button" onclick="openResetPlanModal()" class="admin-only inline-flex items-center gap-1 rounded-xl border border-rose-200 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/15 px-2.5 py-1.5 text-xs font-bold text-rose-700 dark:text-rose-300 hover:bg-rose-100 cursor-pointer" title="Reset / Hapus Data Tanggal Ini">
@@ -532,6 +717,7 @@
         </div>
       </div>
     </section>
+
 
     <!-- TABEL MONITORING UTAMA -->
     <section id="tablesContainer" class="space-y-5"></section>
@@ -2522,27 +2708,32 @@ function doPost(e) {
       const need = [...new Set((nos || []).map((n) => String(n || "").trim().replace(/'/g, "")).filter(Boolean))]
         .filter((n) => !state.supplyBulk[n]);
       let idx = 0, fails = 0;
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       const worker = async () => {
         while (idx < need.length) {
           const no = need[idx++];
-          try {
-            const data = await fetchSupplyStatusFromGoogleSheet(no);
-            const rows = (data.rows || []).map((r) => {
-              const o = {};
-              data.cols.forEach((c, i) => { if (i !== data.keyColIdx) o[String(c.id).toUpperCase()] = r[i] || ""; });
-              return o;
-            });
-            state.supplyBulk[no] = { found: rows.length > 0, rows, data };
-            delete state.supplyFail[no];
-          } catch (err) {
-            console.warn("Supply gagal untuk", no, err);
-            fails++;
-            state.supplyFail[no] = Date.now() + 60000;
+          let ok = false;
+          for (let attempt = 0; attempt < 3 && !ok; attempt++) {
+            try {
+              if (attempt > 0) await sleep(700 * attempt);
+              const data = await fetchSupplyStatusFromGoogleSheet(no, attempt > 0);
+              const rows = (data.rows || []).map((r) => {
+                const o = {};
+                data.cols.forEach((c, i) => { if (i !== data.keyColIdx) o[String(c.id).toUpperCase()] = r[i] || ""; });
+                return o;
+              });
+              state.supplyBulk[no] = { found: rows.length > 0, rows, data };
+              delete state.supplyFail[no];
+              ok = true;
+            } catch (err) {
+              if (attempt === 2) console.warn("Supply gagal untuk", no, err);
+            }
           }
+          if (!ok) { fails++; state.supplyFail[no] = Date.now() + 20000; }
           if (onEach) onEach(no);
         }
       };
-      await Promise.all(Array.from({ length: Math.min(5, need.length) }, worker));
+      await Promise.all(Array.from({ length: Math.min(3, need.length) }, worker));
       if (need.length > 0 && fails === need.length) throw new Error("Semua pengecekan supply gagal");
     }
 
@@ -2559,36 +2750,49 @@ function doPost(e) {
       return { found: true, full: /FULL/.test(blob), ket, stat, by, tgl, n: e.rows.length };
     }
 
+    function supplyBadgeHtml(v, cls = "sup") {
+      const raw = String(v || "").trim() || "-";
+      const up = raw.toUpperCase();
+      const e = escapeHtml(raw);
+      let kind = "neutral";
+      if (/FU|SUP|DONE|CLOSE|COMPLETE|POSTING|FILL/.test(up)) kind = "ok";
+      else if (/OPEN|PARSIAL|PARTIAL|PENDING|BELUM/.test(up)) kind = "warn";
+      return cls === "sup"
+        ? `<span class="sup-badge sup-b-${kind}">${e}</span>`
+        : `<span class="pd-bd ${kind === "neutral" ? "neu" : kind}">${e}</span>`;
+    }
+
+    function supplyOrderedCols(d) {
+      const cols = d.cols.map((c, i) => ({ ...c, i })).filter((c) => c.i !== d.keyColIdx);
+      return cols.sort((x, y) => (/BAST|REG/i.test(x.label) ? 1 : 0) - (/BAST|REG/i.test(y.label) ? 1 : 0));
+    }
+
     function renderSupplyMini(no) {
       no = String(no || "").trim();
       const e = state.supplyBulk[no];
       if (!e) {
-        return (state.supplyFail || {})[no]
-          ? `<span class="block text-[12px] font-semibold text-slate-400">Status Supply: gagal dimuat, klik nomor untuk detail</span>`
-          : `<span class="block text-[12px] text-slate-400">⏳ cek supply…</span>`;
+        if ((state.supplyFail || {})[no] !== undefined) {
+          return `<div class="sup-box sup-fail"><span>Status Supply gagal dimuat</span><button type="button" class="sup-retry no-print no-png" onclick="event.stopPropagation();retrySupply('${escapeHtml(no)}')">Coba lagi</button></div>`;
+        }
+        return `<div class="sup-box sup-wait">⏳ Memuat status supply…</div>`;
       }
-      if (!e.found) {
-        return `<span class="block mt-0.5 rounded-lg border border-dashed border-teal-300 dark:border-teal-500/40 bg-teal-50/40 dark:bg-teal-950/20 px-2 py-1 text-[12px] font-bold text-slate-600 dark:text-slate-300">🚚 Status Supply: Belum Ada Data Postingan</span>`;
-      }
+      if (!e.found) return `<div class="sup-box sup-none">🚚 Status Supply: Belum Ada Data Postingan</div>`;
       const d = e.data;
-      const colIdx = d.cols.map((c, i) => ({ ...c, i })).filter((c) => c.i !== d.keyColIdx);
-      const head = colIdx.map((c) => `<span class="table-cell border border-teal-200 dark:border-slate-700 bg-teal-100/80 dark:bg-slate-800 px-1.5 py-1 text-[11px] font-bold uppercase whitespace-nowrap text-teal-900 dark:text-teal-200">${escapeHtml(c.label)}</span>`).join("");
-      const body = d.rows.map((r) => `<span class="table-row">${colIdx.map((c) => {
-        const v = r[c.i] || "-";
-        const up = v.toUpperCase();
-        let inner = escapeHtml(v);
-        if (/SUPPLY|DONE|CLOSE|FULL|COMPLETE/.test(up)) inner = `<span class="rounded bg-emerald-100 dark:bg-emerald-500/20 px-1.5 py-0.5 text-[11px] font-extrabold text-emerald-800 dark:text-emerald-300">${inner}</span>`;
-        else if (/OPEN|PARSIAL|PARTIAL|PENDING/.test(up)) inner = `<span class="rounded bg-amber-100 dark:bg-amber-500/20 px-1.5 py-0.5 text-[11px] font-extrabold text-amber-800 dark:text-amber-300">${inner}</span>`;
-        return `<span class="table-cell border border-teal-100 dark:border-slate-700 px-1.5 py-1 align-top text-[12px] font-medium whitespace-nowrap text-slate-800 dark:text-slate-100">${inner}</span>`;
-      }).join("")}</span>`).join("");
-      return `<span class="block mt-0.5 rounded-lg border border-teal-200 dark:border-teal-500/35 bg-teal-50/40 dark:bg-teal-950/20 p-1.5">
-        <span class="block mb-1 text-[11px] font-extrabold text-teal-800 dark:text-teal-300">🚚 Status Supply — Sheet "${escapeHtml(d.sheetName)}" (${d.rows.length} data | Kolom D, E, F, H, L)</span>
-        <span class="block overflow-x-auto"><span class="table border-collapse"><span class="table-row">${head}</span>${body}</span></span>
-      </span>`;
+      const s = summarizeSupply(no);
+      const tone = s && s.full ? "sup-full" : "sup-part";
+      const short = (l) => /DITERIMA/i.test(l) ? "Oleh" : /TGL/i.test(l) ? "Tgl" : /KETERANGAN/i.test(l) ? "Ket" : /STATUS/i.test(l) ? "Post" : /BAST|REG/i.test(l) ? "BAST" : l;
+      const cols = supplyOrderedCols(d);
+      const lines = d.rows.map((r) => `<div class="sup-line"><span>🚚</span>${cols.map((c) => {
+        let v = String(r[c.i] || "").trim() || "-";
+        const isBadge = /KETERANGAN|STATUS/i.test(c.label);
+        if (/BAST|REG/i.test(c.label)) v = v.replace(/^No\.?\s*Reg\s*:?\s*/i, "");
+        return `<span class="sup-it"><i>${escapeHtml(short(c.label))}</i><b>${isBadge ? supplyBadgeHtml(v) : escapeHtml(v)}</b></span>`;
+      }).join("")}</div>`).join("");
+      return `<div class="sup-box ${tone}">${lines}</div>`;
     }
 
     function renderSupplyLine(no) {
-      return `<span data-rsv-supply="${escapeHtml(String(no || "").trim())}" class="mt-0.5 block leading-tight">${renderSupplyMini(no)}</span>`;
+      return `<span data-rsv-supply="${escapeHtml(String(no || "").trim())}" class="block">${renderSupplyMini(no)}</span>`;
     }
 
     function refreshSupplyMinis() {
@@ -2619,6 +2823,14 @@ function doPost(e) {
         refreshSupplyMinis();
       }
     }
+
+    window.retrySupply = function (no) {
+      state.supplyFail = state.supplyFail || {};
+      delete state.supplyFail[no];
+      delete state.supplyBulk[no];
+      refreshSupplyMinis();
+      prefetchSupplyForView();
+    };
 
     // ==================== TANDA KHUSUS HASIL COMPARE ====================
     const FLAG_META = {
@@ -4525,23 +4737,23 @@ function doPost(e) {
     function renderRsvChip(rsv, unitId, category, idx, query, readOnly = false, planDate = "") {
       const targetDate = planDate || state.activeDate;
       const st = String(rsv.status || "BP").toUpperCase();
-      let cls = "border-rose-200 dark:border-rose-500/40 bg-rose-50/80 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200";
+      let theme = "border-l-rose-500 border-rose-200 dark:border-rose-500/30 bg-rose-50/70 dark:bg-rose-950/25";
       let tag = `<span class="rounded bg-rose-600 px-1.5 py-0.5 text-[11px] font-extrabold text-white">Belum Cek</span>`;
 
       if (st === "SUDAH SUPPLY") {
-        cls = "border-emerald-200 dark:border-emerald-500/40 bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200";
+        theme = "border-l-emerald-500 border-emerald-200 dark:border-emerald-500/30 bg-emerald-50/70 dark:bg-emerald-950/25";
         tag = `<span class="rounded bg-emerald-600 px-1.5 py-0.5 text-[11px] font-extrabold text-white">SUPPLY</span>`;
       } else if (st === "SUDAH CEK") {
-        cls = "border-teal-200 dark:border-teal-500/40 bg-teal-50/80 dark:bg-teal-950/40 text-teal-800 dark:text-teal-200";
+        theme = "border-l-teal-500 border-teal-200 dark:border-teal-500/30 bg-teal-50/70 dark:bg-teal-950/25";
         tag = `<span class="rounded bg-teal-600 px-1.5 py-0.5 text-[11px] font-extrabold text-white">Sudah Cek</span>`;
       } else if (st === "ADA" && rsv.spbOk) {
-        cls = "border-blue-200 dark:border-blue-500/40 bg-blue-50/80 dark:bg-blue-950/40 text-blue-800 dark:text-blue-200";
+        theme = "border-l-blue-500 border-blue-200 dark:border-blue-500/30 bg-blue-50/70 dark:bg-blue-950/25";
         tag = `<span class="rounded bg-blue-600 px-1.5 py-0.5 text-[11px] font-extrabold text-white">SPB OK</span>`;
       } else if (st === "ADA") {
-        cls = "border-cyan-200 dark:border-cyan-500/40 bg-cyan-50/80 dark:bg-cyan-950/40 text-cyan-800 dark:text-cyan-200";
+        theme = "border-l-cyan-500 border-cyan-200 dark:border-cyan-500/30 bg-cyan-50/70 dark:bg-cyan-950/25";
         tag = `<span class="rounded bg-cyan-600 px-1.5 py-0.5 text-[11px] font-extrabold text-white">ADA</span>`;
       } else if (st === "PARTS SM") {
-        cls = "border-purple-200 dark:border-purple-500/40 bg-purple-50/80 dark:bg-purple-950/40 text-purple-800 dark:text-purple-200";
+        theme = "border-l-purple-500 border-purple-200 dark:border-purple-500/30 bg-purple-50/70 dark:bg-purple-950/25";
         tag = `<span class="rounded bg-purple-600 px-1.5 py-0.5 text-[11px] font-extrabold text-white">PARTS SM</span>`;
       }
 
@@ -4551,41 +4763,25 @@ function doPost(e) {
       const isAdminEditable = !readOnly && isAdminMode();
       const detailCall = `openRsvDetailView('${escapeHtml(targetDate)}','${unitId}','${category}',${idx})`;
       const detailBadge = hasDetail
-        ? `<span class="no-print inline-flex items-center gap-0.5 rounded bg-indigo-100 dark:bg-indigo-500/30 px-1 py-0.5 text-[11px] font-extrabold text-indigo-700 dark:text-indigo-200">${itemCount > 0 ? `${itemCount} item` : "Dok"}</span>`
+        ? `<span class="no-print inline-flex items-center rounded bg-indigo-100 dark:bg-indigo-500/30 px-1.5 py-0.5 text-[11px] font-extrabold text-indigo-700 dark:text-indigo-200">${itemCount > 0 ? `${itemCount} item` : "Dok"}</span>`
         : "";
       const adminEditIcon = isAdminEditable
-        ? `<span onclick="event.stopPropagation();openQuickEditRsv('${unitId}','${category}',${idx})" class="no-print no-png ml-0.5 inline-flex items-center justify-center rounded p-0.5 text-slate-500 hover:bg-slate-200/80 dark:hover:bg-slate-700 hover:text-indigo-600 cursor-pointer" title="Edit Status / Catatan Reservasi"><i data-lucide="pencil" class="h-2.5 w-2.5"></i></span>`
+        ? `<span onclick="event.stopPropagation();openQuickEditRsv('${unitId}','${category}',${idx})" class="no-print no-png ml-auto inline-flex items-center justify-center rounded p-1 text-slate-500 hover:bg-slate-200/80 dark:hover:bg-slate-700 hover:text-indigo-600 cursor-pointer" title="Edit Status / Catatan Reservasi"><i data-lucide="pencil" class="h-3 w-3"></i></span>`
         : "";
 
-      if (!isAdminEditable && !isAdminMode()) {
-        return `
-          <button type="button" onclick="${detailCall}" class="group inline-flex flex-col items-start text-left leading-snug rounded px-1 py-0.5 -mx-1 hover:bg-indigo-50/70 dark:hover:bg-indigo-950/40 transition-colors cursor-pointer" title="Klik untuk melihat detail item reservasi ${escapeHtml(rsv.no)} dari Sheet RSV">
-            <span class="inline-flex items-center gap-1.5">
-              <span class="font-mono tabular-nums text-[13px] font-bold text-slate-900 dark:text-slate-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 group-hover:underline">${highlightText(rsv.no, query)}</span>
-              ${tag}
-              ${detailBadge}
-            </span>
-            ${rsv.pic ? `<span class="text-[12px] font-medium text-emerald-700 dark:text-emerald-300">✓ ${highlightText(rsv.pic, query)}</span>` : ""}
-            ${hasNote ? `<span class="text-[12px] font-bold text-amber-800 dark:text-amber-300">⚠ ${highlightText(rsv.note, query)}</span>` : ""}
-            ${renderRsvFlagLine(rsv)}
-            ${renderSupplyLine(rsv.no)}
-          </button>
-        `;
-      }
-
       return `
-        <button type="button" onclick="${detailCall}" class="rsv-chip inline-flex flex-col items-start rounded-lg border px-2 py-1 text-left ${cls} ${hasNote ? "ring-1 ring-amber-400" : ""} cursor-pointer" title="Klik untuk melihat detail item reservasi ${escapeHtml(rsv.no)} dari Sheet RSV">
-          <span class="flex items-center gap-1.5">
-            <span class="font-mono tabular-nums text-[13px] font-bold">${highlightText(rsv.no, query)}</span>
+        <div role="button" tabindex="0" onclick="${detailCall}" class="rsv-card group min-w-0 cursor-pointer rounded-xl border border-l-4 px-2.5 py-2 shadow-xs transition-shadow hover:shadow-md ${theme} ${hasNote ? "ring-1 ring-amber-400" : ""}" title="Klik untuk melihat detail item reservasi ${escapeHtml(rsv.no)} dari Sheet RSV">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="font-mono tabular-nums text-[15px] font-extrabold text-slate-900 dark:text-slate-50 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 group-hover:underline">${highlightText(rsv.no, query)}</span>
             ${tag}
             ${detailBadge}
             ${adminEditIcon}
-          </span>
-          ${rsv.pic ? `<span class="mt-0.5 text-[12px] font-medium opacity-85">✓ ${highlightText(rsv.pic, query)}</span>` : ""}
-          ${hasNote ? `<span class="mt-0.5 rounded bg-amber-200/80 dark:bg-amber-500/25 px-1.5 py-0.5 text-[12px] font-bold text-amber-950 dark:text-amber-200">⚠ ${highlightText(rsv.note, query)}</span>` : ""}
+          </div>
+          ${rsv.pic ? `<div class="mt-0.5 text-[13px] font-semibold text-emerald-700 dark:text-emerald-300">✓ ${highlightText(rsv.pic, query)}</div>` : ""}
+          ${hasNote ? `<div class="mt-1 rounded-md bg-amber-100/90 dark:bg-amber-500/20 px-2 py-1 text-[13px] font-bold text-amber-900 dark:text-amber-200">⚠ ${highlightText(rsv.note, query)}</div>` : ""}
           ${renderRsvFlagLine(rsv)}
           ${renderSupplyLine(rsv.no)}
-        </button>
+        </div>
       `;
     }
 
@@ -4639,19 +4835,19 @@ function doPost(e) {
                   </td>
                   <td class="px-2 py-2 text-center text-xs font-semibold text-slate-600 dark:text-slate-300 tabular-nums whitespace-nowrap">${highlightText(u.time, query)}</td>
                   <td class="px-2.5 py-2 ${isAdmin ? "bg-slate-50/40 dark:bg-slate-800/20" : ""}">
-                    <div class="flex flex-col items-start gap-1">
+                    <div class="flex flex-col items-stretch gap-1.5">
                       ${psChips || (!isAdmin ? '<span class="text-[13px] text-slate-400">-</span>' : "")}
                       ${addPsBtn}
                     </div>
                   </td>
                   <td class="px-2.5 py-2 ${isAdmin ? "bg-indigo-50/15 dark:bg-indigo-950/20" : ""}">
-                    <div class="flex flex-col items-start gap-1">
+                    <div class="flex flex-col items-stretch gap-1.5">
                       ${bcsChips || (!isAdmin ? '<span class="text-[13px] text-slate-400">-</span>' : "")}
                       ${addBcsBtn}
                     </div>
                   </td>
                   <td class="px-2.5 py-2 ${isAdmin ? "bg-indigo-50/15 dark:bg-indigo-950/20" : ""}">
-                    <div class="flex flex-col items-start gap-1">
+                    <div class="flex flex-col items-stretch gap-1.5">
                       ${mlChips || (!isAdmin ? '<span class="text-[13px] text-slate-400">-</span>' : "")}
                       ${addMlBtn}
                       ${ketCell !== '<span class="text-[13px] text-slate-400">-</span>' || isAdmin ? `<div class="mt-0.5">${ketCell}</div>` : ""}
@@ -4672,7 +4868,7 @@ function doPost(e) {
             <span class="rounded-full bg-white/15 px-2.5 py-0.5 text-[13px] font-bold">${units.length} Unit</span>
           </div>
           <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse ${!isAdmin ? "doc-table" : ""}">
+            <table class="tbl-h w-full text-left border-collapse ${!isAdmin ? "doc-table" : ""}"><colgroup><col style="width:42px"><col style="width:112px"><col style="width:64px"><col style="width:64px"><col style="width:34%"><col style="width:34%"><col></colgroup>
               <thead>
                 <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-800/80 text-[12px] font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
                   <th class="px-2 py-2 text-center w-9">No</th>
@@ -4830,6 +5026,101 @@ function doPost(e) {
         .join("");
     }
 
+    // ==================== DASHBOARD VISUAL (RINGKASAN DI ATAS TABEL) ====================
+    function renderDashOverview(plan) {
+      const units = plan.units || [];
+      const all = [];
+      units.forEach((u) => ["psRsv", "backlog", "midlife"].forEach((k) => (u[k] || []).forEach((r) => all.push({ r, u }))));
+      const cls = (r) => {
+        const st = String(r.status || "BP").toUpperCase();
+        if (st === "SUDAH SUPPLY") return "sup";
+        if (st === "SUDAH CEK") return "chk";
+        if (st === "ADA") return r.spbOk ? "spb" : "ada";
+        if (st === "PARTS SM") return "psm";
+        return "bp";
+      };
+      const META = {
+        bp: ["Belum Cek", "#f43f5e"], ada: ["ADA", "#06b6d4"], spb: ["SPB OK", "#3b82f6"],
+        chk: ["Sudah Cek", "#14b8a6"], sup: ["Sudah Supply", "#22c55e"], psm: ["Parts SM", "#a855f7"]
+      };
+      const cnt = { bp: 0, ada: 0, spb: 0, chk: 0, sup: 0, psm: 0 };
+      all.forEach(({ r }) => { cnt[cls(r)]++; });
+      const total = all.length;
+      const ready = total - cnt.bp;
+      const pctOf = (a, b) => (b > 0 ? Math.round((a / b) * 100) : 0);
+
+      const plantStat = (pl) => {
+        const list = all.filter((x) => x.u.plant === pl);
+        const rd = list.filter((x) => cls(x.r) !== "bp").length;
+        return { units: units.filter((u) => u.plant === pl).length, tot: list.length, rd, pct: pctOf(rd, list.length) };
+      };
+      const p1 = plantStat("PLANT 1"), p2 = plantStat("PLANT 2");
+
+      // donut
+      let acc = 0;
+      const segs = Object.keys(META).filter((k) => cnt[k] > 0).map((k) => {
+        const from = (acc / (total || 1)) * 360; acc += cnt[k];
+        return `${META[k][1]} ${from}deg ${(acc / (total || 1)) * 360}deg`;
+      });
+      const donutBg = total > 0 ? `conic-gradient(${segs.join(",")})` : "conic-gradient(#e2e8f0 0 360deg)";
+      const legend = Object.keys(META).map((k) => `<div class="dv-leg"><span class="dv-dot" style="background:${META[k][1]}"></span><span>${META[k][0]}</span><b>${cnt[k]}</b></div>`).join("");
+
+      // jadwal per jam
+      const byTime = {};
+      units.forEach((u) => {
+        const t = String(u.time || "-").trim() || "-";
+        byTime[t] = byTime[t] || { n: 0, rsv: 0, rd: 0 };
+        byTime[t].n++;
+        ["psRsv", "backlog", "midlife"].forEach((k) => (u[k] || []).forEach((r) => { byTime[t].rsv++; if (cls(r) !== "bp") byTime[t].rd++; }));
+      });
+      const times = Object.keys(byTime).sort();
+      const maxR = Math.max(1, ...times.map((t) => byTime[t].rsv));
+      const bars = times.length
+        ? times.map((t) => {
+            const d = byTime[t];
+            const h = Math.max(6, Math.round((d.rsv / maxR) * 120));
+            const hr = Math.round((d.rd / (d.rsv || 1)) * h);
+            return `<div class="dv-bar"><span class="dv-bar-n">${d.rsv}</span><div class="dv-bar-col" style="height:${h}px"><div class="dv-bar-fill" style="height:${hr}px"></div></div><b>${escapeHtml(t)}</b><em>${d.n} unit</em></div>`;
+          }).join("")
+        : `<div class="text-sm text-slate-400">Belum ada data.</div>`;
+
+      // perlu perhatian
+      const attn = all.filter(({ r }) => cls(r) === "bp" || (r.note && r.note.trim())).slice(0, 6);
+      const attnHtml = attn.length
+        ? attn.map(({ r, u }) => `<div class="dv-attn"><span class="dv-dot" style="background:${cls(r) === "bp" ? "#f43f5e" : "#f59e0b"}"></span><div class="min-w-0"><b>${escapeHtml(u.code)} · ${escapeHtml(r.no)}</b><span>${escapeHtml(r.note && r.note.trim() ? r.note : "Belum dicek")}</span></div><em>${escapeHtml(u.time || "")}</em></div>`).join("")
+        : `<div class="text-sm text-emerald-600 font-semibold">Semua RSV sudah terdata aman.</div>`;
+
+      const kpi = (icon, color, label, val, sub, delta) => `
+        <div class="dv-kpi"><div class="dv-ico" style="background:${color}"><i data-lucide="${icon}" class="h-6 w-6"></i></div>
+          <div class="min-w-0"><span class="dv-k">${label}</span><div class="dv-v">${val}${delta ? `<small>${delta}</small>` : ""}</div><span class="dv-s">${sub}</span></div></div>`;
+
+      const planLabel = escapeHtml(formatIndonesianDate(plan.planDate));
+      const prog = (name, p, color) => `
+        <div class="dv-prog"><div class="dv-prog-h"><b>${name}</b><span>${p.rd}/${p.tot} RSV · ${p.units} unit</span><strong>${p.pct}%</strong></div>
+        <div class="dv-track"><div style="width:${p.pct}%;background:${color}"></div></div></div>`;
+
+      return `
+        <div class="dv-hero">
+          <p class="dv-eyebrow">WORK SMARTER TOGETHER</p>
+          <h2>DPS <span>Dashboard</span></h2>
+          <p class="dv-tag">Pantau. Validasi. Pastikan siap supply H-1.</p>
+          <span class="dv-date"><i data-lucide="calendar" class="h-4 w-4"></i> Plan ${planLabel}${plan.issuedDate ? " · Issued " + escapeHtml(plan.issuedDate) : ""}</span>
+        </div>
+        <div class="dv-grid4">
+          ${kpi("truck", "linear-gradient(135deg,#3b82f6,#2563eb)", "Total Unit", units.length, `MTBU 1: ${p1.units} · MTBU 2: ${p2.units}`)}
+          ${kpi("check-circle-2", "linear-gradient(135deg,#34d399,#16a34a)", "RSV Siap", ready, `dari ${total} RSV`, pctOf(ready, total) + "%")}
+          ${kpi("clock", "linear-gradient(135deg,#fbbf24,#f97316)", "Belum Cek", cnt.bp, "perlu dicek / dikejar")}
+          ${kpi("package-check", "linear-gradient(135deg,#a78bfa,#7c3aed)", "Sudah Supply", cnt.sup, `ADA ${cnt.ada + cnt.spb} · Sudah Cek ${cnt.chk}`)}
+        </div>
+        <div class="dv-grid3">
+          <div class="dv-card"><h3>Progres Kesiapan</h3>${prog("Plant 1 (MTBU 1)", p1, "linear-gradient(90deg,#4f46e5,#3b82f6)")}${prog("Plant 2 (MTBU 2)", p2, "linear-gradient(90deg,#0ea5e9,#22d3ee)")}${prog("Total", { rd: ready, tot: total, units: units.length, pct: pctOf(ready, total) }, "linear-gradient(90deg,#16a34a,#4ade80)")}</div>
+          <div class="dv-card"><h3>Ringkasan Status RSV</h3><div class="dv-donut-wrap"><div class="dv-donut" style="background:${donutBg}"><div><b>${total}</b><span>Total RSV</span></div></div><div class="dv-legs">${legend}</div></div></div>
+          <div class="dv-card"><h3>Perlu Perhatian</h3>${attnHtml}</div>
+        </div>
+        <div class="dv-card"><h3>Jadwal per Jam <small>(batang = jumlah RSV, biru tua = sudah siap)</small></h3><div class="dv-bars">${bars}</div></div>
+      `;
+    }
+
     function renderAll() {
       const plan = getActivePlan();
       renderKPIs(plan);
@@ -4873,6 +5164,8 @@ function doPost(e) {
         container.innerHTML = html;
       }
 
+      const dv = document.getElementById("dashOverview");
+      if (dv) dv.innerHTML = renderDashOverview(plan);
       renderApprovals(plan);
       lucide.createIcons();
       prefetchSupplyForView();
@@ -4991,84 +5284,180 @@ function doPost(e) {
       }
     };
 
-    window.downloadAsPDF = function () {
-      if (!window.jspdf || !window.jspdf.jsPDF) {
-        showToast("Library jsPDF belum siap.", "error");
+    // ==================== DOWNLOAD PDF (A4 LANDSCAPE, LENGKAP + STATUS SUPPLY) ====================
+    function pdfStatusClass(r) {
+      const st = String(r.status || "BP").toUpperCase();
+      if (st === "SUDAH SUPPLY") return ["pd-s-sup", "SUPPLY"];
+      if (st === "SUDAH CEK") return ["pd-s-chk", "Sudah Cek"];
+      if (st === "ADA" && r.spbOk) return ["pd-s-spb", "SPB OK"];
+      if (st === "ADA") return ["pd-s-ada", "ADA"];
+      if (st === "PARTS SM") return ["pd-s-psm", "PARTS SM"];
+      return ["pd-s-bp", "Belum Cek"];
+    }
+
+    function pdfSupplyHtml(no) {
+      no = String(no || "").trim();
+      const e = state.supplyBulk[no];
+      if (!e) return `<div class="pd-sup fail">Status Supply: belum berhasil dimuat</div>`;
+      if (!e.found) return `<div class="pd-sup none">Status Supply: Belum Ada Data Postingan</div>`;
+      const d = e.data;
+      const s = summarizeSupply(no);
+      const short = (l) => /DITERIMA/i.test(l) ? "Oleh" : /TGL/i.test(l) ? "Tgl" : /KETERANGAN/i.test(l) ? "Ket" : /STATUS/i.test(l) ? "Post" : /BAST|REG/i.test(l) ? "BAST" : l;
+      const cols = d.cols.map((c, i) => ({ ...c, i })).filter((c) => c.i !== d.keyColIdx)
+        .sort((x, y) => (/BAST|REG/i.test(x.label) ? 1 : 0) - (/BAST|REG/i.test(y.label) ? 1 : 0));
+      const rows = d.rows.map((r) => `<div class="pd-sup-r">${cols.map((c) => {
+        let v = String(r[c.i] || "").trim() || "-";
+        const isBadge = /KETERANGAN|STATUS/i.test(c.label);
+        if (/BAST|REG/i.test(c.label)) v = v.replace(/^No\.?\s*Reg\s*:?\s*/i, "");
+        return `<span class="pd-sup-l"><i>${escapeHtml(short(c.label))}</i><b>${isBadge ? supplyBadgeHtml(v, "pd") : escapeHtml(v)}</b></span>`;
+      }).join("")}</div>`).join("");
+      return `<div class="pd-sup ${s && s.full ? "full" : "part"}">${rows}</div>`;
+    }
+
+    function pdfRsvHtml(r) {
+      const [cls, label] = pdfStatusClass(r);
+      const flag = r.flag && FLAG_META[r.flag] ? `<div class="pd-flag">⚑ ${escapeHtml(FLAG_META[r.flag][0])}${r.flagNote ? ": " + escapeHtml(r.flagNote) : ""}</div>` : "";
+      return `<div class="pd-rsv ${cls}">
+        <div class="pd-rline"><span class="pd-no">${escapeHtml(r.no)}</span><span class="pd-tag">${label}</span>${Array.isArray(r.items) && r.items.length ? `<span class="pd-sub">${r.items.length} item</span>` : ""}</div>
+        ${r.pic ? `<div class="pd-pic">✓ ${escapeHtml(r.pic)}</div>` : ""}
+        ${r.note ? `<div class="pd-note">⚠ ${escapeHtml(r.note)}</div>` : ""}
+        ${flag}
+        ${pdfSupplyHtml(r.no)}
+      </div>`;
+    }
+
+    async function ensureSupplyForPlan(plan, onProgress) {
+      const nos = [];
+      (plan.units || []).forEach((u) => ["psRsv", "backlog", "midlife"].forEach((k) => (u[k] || []).forEach((r) => nos.push(String(r.no || "").trim()))));
+      const uniq = [...new Set(nos.filter(Boolean))];
+      for (let round = 0; round < 2; round++) {
+        const missing = uniq.filter((n) => !state.supplyBulk[n]);
+        if (!missing.length) break;
+        state.supplyFail = state.supplyFail || {};
+        missing.forEach((n) => { delete state.supplyFail[n]; });
+        let done = 0;
+        try {
+          await fetchSupplyBulk(missing, () => { done++; if (onProgress) onProgress(uniq.length - missing.length + done, uniq.length); });
+        } catch (e) { console.warn(e); }
+      }
+      return uniq.filter((n) => !state.supplyBulk[n]).length;
+    }
+
+    window.downloadAsPDF = async function () {
+      if (!window.jspdf || !window.jspdf.jsPDF || !window.html2canvas) {
+        showToast("Library PDF belum siap, coba lagi sebentar.", "error");
         return;
       }
+      const btn = document.getElementById("downloadPdfBtn");
+      if (btn) btn.disabled = true;
       const plan = getActivePlan();
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+      let host = null;
+      try {
+        showToast("Mengambil status supply untuk PDF…", "info");
+        const failed = await ensureSupplyForPlan(plan, (a, b) => { if (btn) btn.title = `Memuat supply ${a}/${b}`; });
 
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(12);
-      doc.text("APL MTBU — DAILY PLAN SCHEDULE (DPS) PREPARATION H-1", 10, 12);
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(8.5);
-      doc.text(`Plan Date: ${formatIndonesianDate(plan.planDate)}   |   Issued Date: ${plan.issuedDate || "-"}   |   Plant 1 (MTBU 1) & Plant 2 (MTBU 2)`, 10, 17);
+        const units = plan.units || [];
+        const allRsv = units.flatMap((u) => [...(u.psRsv || []), ...(u.backlog || []), ...(u.midlife || [])]);
+        const cnt = (st) => allRsv.filter((r) => String(r.status || "BP").toUpperCase() === st).length;
+        const kpi = [
+          ["Total Unit", units.length], ["Total RSV", allRsv.length], ["Belum Cek", allRsv.filter((r) => !["SUDAH SUPPLY", "SUDAH CEK", "ADA", "PARTS SM"].includes(String(r.status || "BP").toUpperCase())).length],
+          ["ADA", cnt("ADA")], ["Sudah Cek", cnt("SUDAH CEK")], ["Sudah Supply", cnt("SUDAH SUPPLY")]
+        ];
 
-      let cursorY = 21;
-      const fmtList = (arr) => (arr || [])
-        .map((r) => {
-          const st = r.spbOk && r.status === "ADA" ? "SPB OK" : getStatusDisplayLabel(r.status);
-          let line = `${r.no} [${st}]`;
-          if (r.pic) line += `\n  ✓ ${r.pic}`;
-          if (r.note) line += `\n  ! ${r.note}`;
-          return line;
-        })
-        .join("\n") || "-";
+        host = document.createElement("div");
+        host.style.cssText = "position:fixed;left:-20000px;top:0;width:1123px;";
+        document.body.appendChild(host);
 
-      ["PLANT 1", "PLANT 2"].forEach((pl) => {
-        const list = (plan.units || []).filter((u) => u.plant === pl);
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(9.5);
-        doc.text(`${pl === "PLANT 1" ? "PLANT 1 (MTBU 1)" : "PLANT 2 (MTBU 2)"} — ${list.length} Unit`, 10, cursorY);
-        cursorY += 2;
+        const pages = [];
+        const PAGE_H = 794, LIMIT = PAGE_H - 36;
+        const headHtml = () => `<div class="pd-head"><div><h1>APL MTBU — DAILY PLAN SCHEDULE (DPS) PREPARATION H-1</h1><p>Plant 1 (MTBU 1) &amp; Plant 2 (MTBU 2)</p></div><div class="pd-date">Plan Date: <b>${escapeHtml(formatIndonesianDate(plan.planDate))}</b><br>Issued Date: ${escapeHtml(plan.issuedDate || "-")}</div></div>`;
+        const legendHtml = `<div class="pd-legend"><span><i style="background:#e11d48"></i>Belum Cek</span><span><i style="background:#0891b2"></i>ADA</span><span><i style="background:#2563eb"></i>SPB OK</span><span><i style="background:#0d9488"></i>Sudah Cek</span><span><i style="background:#059669"></i>Sudah Supply</span><span><i style="background:#9333ea"></i>Parts SM</span><span style="color:#86198f;font-weight:800">⚑ Tanda khusus hasil compare</span></div>`;
+        const newPage = (plantKey, first) => {
+          const p = document.createElement("div");
+          p.className = "pd-page";
+          const title = plantKey === "PLANT 1" ? "PLANT 1 (MTBU 1)" : "PLANT 2 (MTBU 2)";
+          p.innerHTML = (first ? headHtml() + `<div class="pd-kpi">${kpi.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join("")}</div>${legendHtml}`
+            : `<div class="pd-mini"><span>DPS MTBU H-1 · ${escapeHtml(formatIndonesianDate(plan.planDate))}</span><span>Issued: ${escapeHtml(plan.issuedDate || "-")}</span></div>`) +
+            `<div class="pd-body"></div><div class="pd-foot"><span>DPSMTBU-PRO · H-1 Monitoring</span><span class="pd-pn"></span></div>`;
+          host.appendChild(p);
+          pages.push(p);
+          return p;
+        };
+        const tableHead = `<colgroup><col style="width:22px"><col style="width:68px"><col style="width:36px"><col style="width:40px"><col style="width:398px"><col style="width:398px"><col></colgroup><thead><tr><th class="pd-c">No</th><th>Unit</th><th class="pd-c">PS</th><th class="pd-c">Time</th><th>Reservasi PS</th><th>Reservasi BCS</th><th>Tambahan &amp; Ket</th></tr></thead>`;
+        const fits = (page) => { const b = page.querySelector(".pd-body"); return b.offsetTop + b.offsetHeight <= LIMIT; };
 
-        const body = list.map((u, idx) => [
-          idx + 1,
-          `${u.code}\n(${u.cluster || "-"})`,
-          u.ps,
-          u.time,
-          fmtList(u.psRsv),
-          fmtList(u.backlog),
-          [fmtList(u.midlife), u.ket ? `KET: ${u.ket}` : ""].filter((x) => x && x !== "-").join("\n") || "-"
-        ]);
-
-        doc.autoTable({
-          startY: cursorY,
-          margin: { left: 10, right: 10 },
-          head: [["No", "Unit", "PS", "Time", "Reservasi PS", "Reservasi BCS", "Tambahan & Ket"]],
-          body,
-          theme: "grid",
-          styles: { fontSize: 7.2, cellPadding: 1.5, valign: "top", lineColor: [180, 190, 205], lineWidth: 0.2 },
-          headStyles: { fillColor: pl === "PLANT 1" ? [49, 46, 129] : [3, 105, 161], textColor: 255, fontStyle: "bold" },
-          columnStyles: {
-            0: { cellWidth: 7, halign: "center" },
-            1: { cellWidth: 21, fontStyle: "bold" },
-            2: { cellWidth: 11, halign: "center" },
-            3: { cellWidth: 12, halign: "center" }
-          }
+        let page = null, tbody = null, curPlant = null;
+        const startTable = (plantKey, count, cont) => {
+          const body = page.querySelector(".pd-body");
+          body.insertAdjacentHTML("beforeend", `<div class="pd-plant ${plantKey === "PLANT 1" ? "pd-p1" : "pd-p2"}"><span>${plantKey === "PLANT 1" ? "PLANT 1 (MTBU 1)" : "PLANT 2 (MTBU 2)"}${cont ? " — lanjutan" : ""}</span><span>${count} Unit</span></div><table class="pd-table">${tableHead}<tbody></tbody></table>`);
+          tbody = body.querySelector("tbody:last-of-type");
+          tbody = body.querySelectorAll("tbody");
+          tbody = tbody[tbody.length - 1];
+        };
+        const CH = 3;
+        ["PLANT 1", "PLANT 2"].forEach((pl) => {
+          const list = units.filter((u) => u.plant === pl);
+          curPlant = pl;
+          page = newPage(pl, pages.length === 0);
+          startTable(pl, list.length, false);
+          list.forEach((u, idx) => {
+            const isEx = String(u.ket || "").toUpperCase().includes("TIDAK MASUK DPS");
+            const lists = [u.psRsv || [], u.backlog || [], u.midlife || []];
+            const nRows = Math.max(1, Math.ceil(Math.max(...lists.map((l) => l.length)) / CH));
+            for (let ri = 0; ri < nRows; ri++) {
+              const cell = (l) => {
+                const part = l.slice(ri * CH, ri * CH + CH);
+                return part.length ? part.map(pdfRsvHtml).join("") : (ri === 0 ? `<span class="pd-sub">—</span>` : "");
+              };
+              const ketHtml = ri === 0 && u.ket ? `<div class="pd-ket ${isEx ? "rose" : ""}">KET: ${escapeHtml(u.ket)}</div>` : "";
+              const flagHtml = ri === 0 && u.flag && FLAG_META[u.flag] ? `<div class="pd-flag">⚑ ${escapeHtml(FLAG_META[u.flag][0])}</div>` : "";
+              const tr = document.createElement("tr");
+              tr.innerHTML = ri === 0
+                ? `<td class="pd-c"><b>${idx + 1}</b></td><td><div class="pd-code" ${isEx ? 'style="text-decoration:line-through"' : ""}>${escapeHtml(u.code)}</div><div class="pd-sub">${escapeHtml(u.cluster || "-")}</div>${flagHtml}</td><td class="pd-c"><span class="pd-ps">${escapeHtml(u.ps)}</span></td><td class="pd-c"><b>${escapeHtml(u.time)}</b></td><td>${cell(lists[0])}</td><td>${cell(lists[1])}</td><td>${cell(lists[2])}${ketHtml}</td>`
+                : `<td class="pd-c"></td><td><div class="pd-cont">${escapeHtml(u.code)} (lanjutan)</div></td><td></td><td></td><td>${cell(lists[0])}</td><td>${cell(lists[1])}</td><td>${cell(lists[2])}</td>`;
+              tbody.appendChild(tr);
+              if (!fits(page) && tbody.children.length > 1) {
+                tbody.removeChild(tr);
+                page = newPage(pl, false);
+                startTable(pl, list.length, true);
+                tbody.appendChild(tr);
+              }
+            }
+          });
         });
-        cursorY = doc.lastAutoTable.finalY + 6;
-      });
 
-      const apps = plan.approvals || createDefaultApprovals();
-      const signCols = ["created", "checked", "supply", "validated"].map((k) => apps[k]);
-      doc.autoTable({
-        startY: cursorY,
-        margin: { left: 10, right: 10 },
-        head: [signCols.map((s) => s.title)],
-        body: [
-          signCols.map((s) => `${s.name || "...................."}\n${s.role || ""}\n${s.signed ? `[SIGNED ${s.time || ""}]` : "[PENDING]"}`)
-        ],
-        theme: "grid",
-        styles: { fontSize: 7.5, halign: "center", cellPadding: 2.5 },
-        headStyles: { fillColor: [30, 41, 59], textColor: 255 }
-      });
+        // blok tanda tangan
+        const apps = plan.approvals || createDefaultApprovals();
+        const signHtml = `<div class="pd-sign">${["created", "checked", "supply", "validated"].map((k) => {
+          const s = apps[k] || {};
+          return `<div><span>${escapeHtml(s.title || k)}</span><b>${escapeHtml(s.name || "....................")}</b><em>${escapeHtml(s.role || "")}</em><u style="color:${s.signed ? "#047857" : "#b45309"}">${s.signed ? "✔ SIGNED " + escapeHtml(s.time || "") : "PENDING"}</u></div>`;
+        }).join("")}</div>`;
+        let lastBody = pages[pages.length - 1].querySelector(".pd-body");
+        lastBody.insertAdjacentHTML("beforeend", signHtml);
+        if (!fits(pages[pages.length - 1])) {
+          lastBody.lastElementChild.remove();
+          const p = newPage("PLANT 2", false);
+          p.querySelector(".pd-body").insertAdjacentHTML("beforeend", signHtml);
+        }
+        pages.forEach((p, i) => { p.querySelector(".pd-pn").textContent = `Halaman ${i + 1} / ${pages.length}`; });
 
-      doc.save(`DPS_MTBU_${plan.planDate}_Portrait.pdf`);
-      showToast("Dokumen PDF (A4 Portrait) berhasil diunduh!", "success");
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+        const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
+        for (let i = 0; i < pages.length; i++) {
+          const canvas = await window.html2canvas(pages[i], { scale: 2, backgroundColor: "#ffffff", useCORS: true, logging: false });
+          if (i > 0) doc.addPage("a4", "landscape");
+          doc.addImage(canvas.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, W, H, undefined, "FAST");
+        }
+        doc.save(`DPS_MTBU_${plan.planDate}_Landscape.pdf`);
+        showToast(failed ? `PDF diunduh (${failed} RSV supply belum berhasil dimuat, ditandai di dokumen).` : "Dokumen PDF (A4 Landscape) lengkap dengan Status Supply berhasil diunduh!", failed ? "info" : "success");
+      } catch (err) {
+        console.error(err);
+        showToast("Gagal membuat PDF: " + err.message, "error");
+      } finally {
+        if (host) host.remove();
+        if (btn) { btn.disabled = false; btn.title = "Download Dokumen PDF (A4 Landscape, lengkap dengan Status Supply)"; }
+      }
     };
 
     // ==================== KEYBOARD SHORTCUTS & INIT ====================
