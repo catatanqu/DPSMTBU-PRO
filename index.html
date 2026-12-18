@@ -301,6 +301,8 @@
 
     /* ===== Tabel mendatar + status supply 1 baris ===== */
     .tbl-h { table-layout: fixed; min-width: 1180px; }
+    .col-rz { position: absolute; right: -3px; top: 0; bottom: 0; width: 8px; cursor: col-resize; z-index: 5; touch-action: none; }
+    .col-rz:hover, .col-rz:active { background: rgba(99,102,241,.45); }
     .tbl-h td, .tbl-h th { overflow-wrap: anywhere; }
     .rsv-card { padding: 6px 8px !important; }
     .sup-box { padding: 3px 7px 4px; margin-top: 4px; font-size: 11px; line-height: 1.35; border-radius: 8px; }
@@ -3200,15 +3202,8 @@ function doPost(e) {
           const secRe = /^(?:[A-E]\s*\.\s*)?(BACKLOG|MIDLIFE|MID\s*LIFE|FABRIKASI|FAB|FUI|ADD\s*ACTIVITY)\s*:/i;
           const sections = band.filter((b) => secRe.test(b.str)).map((b) => ({ y: b.y, kind: /BACKLOG/i.test(b.str) ? "backlog" : "midlife" })).sort((a, b) => b.y - a.y);
           const maxRsvX = rsvs.length ? Math.max(...rsvs.map((r) => r.xc)) : 0;
-          const rsvColCat = (c) => {
-            let cat = catOf(c.xc);
-            if (cat !== "psRsv" && sections.length > 0) {
-              const above = sections.filter((sx) => sx.y >= c.y - 3);
-              const sec = above.length ? above[above.length - 1] : null;
-              cat = sec ? sec.kind : "backlog";
-            }
-            return cat;
-          };
+          // Aturan: kolom "RSV APL PS" -> RSV PS; semua nomor di kolom RESERVATION BACKLOG -> Reservasi BCS
+          const rsvColCat = (c) => (catOf(c.xc) === "psRsv" ? "psRsv" : "backlog");
           rsvs.forEach((c) => {
             const cat = rsvColCat(c);
             // satu nomor RSV hanya boleh berada di satu kolom dalam satu unit
@@ -3582,7 +3577,7 @@ function doPost(e) {
               r.flagNote = `Excel: ${ex.code}`;
               st.pindah++;
               issues.push(`⚑ ${pr.no} — PDF: ${code}, Excel: ${ex.code} (dipakai unit PDF)`);
-            } else if (ex.cat !== pdfCat) {
+            } else if (ex.cat !== pdfCat && !(pdfCat === "backlog" && ex.cat === "midlife")) {
               r.flag = "KOLOM_BEDA";
               r.flagNote = `PDF: ${CAT_LABEL[pdfCat]} → Excel: ${CAT_LABEL[ex.cat]}`;
               st.kolomBeda++;
@@ -3610,6 +3605,7 @@ function doPost(e) {
           placed.add(er.no);
           const r = normalizeRsv({ ...er });
           r.flag = "EXCEL_ONLY_RSV";
+          r.flagNote = "Ada di Excel, tidak ada di PDF";
           st.excelExtra++;
           out[cat].push(r);
           issues.push(`⚑ ${er.no} (${out.code}) — ada di Excel, tidak terbaca di PDF`);
@@ -4902,7 +4898,7 @@ function doPost(e) {
           <div class="${headerBg} px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="text-xs sm:text-sm font-extrabold tracking-wide">${escapeHtml(title)}</h3>
-              <p class="text-[13px] text-white/75">${escapeHtml(subtitle)}</p>
+              <p class="text-[13px] text-white/75">${escapeHtml(subtitle)} <span class="no-print">· tarik garis judul kolom untuk melebarkan</span></p>
             </div>
             <span class="rounded-full bg-white/15 px-2.5 py-0.5 text-[13px] font-bold">${units.length} Unit</span>
           </div>
@@ -5160,6 +5156,58 @@ function doPost(e) {
       `;
     }
 
+    // ==================== KOLOM TABEL BISA DIPERLEBAR ====================
+    const COLW_KEY = "dps_col_widths_v1";
+    function applyColWidths(table, widths) {
+      const cols = table.querySelectorAll("colgroup col");
+      let sum = 0;
+      cols.forEach((c, i) => { if (widths[i]) { c.style.width = widths[i] + "px"; sum += widths[i]; } });
+      if (sum) { table.style.width = sum + "px"; table.style.minWidth = "0"; }
+    }
+    function enableColumnResize() {
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem(COLW_KEY) || "null"); } catch (e) { saved = null; }
+      document.querySelectorAll("table.tbl-h").forEach((table) => {
+        const ths = table.querySelectorAll("thead th");
+        const cols = table.querySelectorAll("colgroup col");
+        if (saved && saved.length === cols.length) applyColWidths(table, saved);
+        ths.forEach((th, i) => {
+          if (i === ths.length - 1 && false) return;
+          th.style.position = "relative";
+          const h = document.createElement("span");
+          h.className = "col-rz no-print no-png";
+          h.title = "Tarik untuk melebarkan kolom (klik dua kali = kembali normal)";
+          th.appendChild(h);
+          h.addEventListener("dblclick", () => {
+            try { localStorage.removeItem(COLW_KEY); } catch (e) {}
+            renderAll();
+          });
+          h.addEventListener("pointerdown", (ev) => {
+            ev.preventDefault();
+            h.setPointerCapture(ev.pointerId);
+            const startX = ev.clientX;
+            const base = [...ths].map((t) => Math.round(t.getBoundingClientRect().width));
+            const move = (e2) => {
+              const w = base.slice();
+              w[i] = Math.max(48, base[i] + (e2.clientX - startX));
+              applyColWidths(table, w);
+              h._w = w;
+            };
+            const up = () => {
+              h.removeEventListener("pointermove", move);
+              h.removeEventListener("pointerup", up);
+              if (h._w) {
+                try { localStorage.setItem(COLW_KEY, JSON.stringify(h._w)); } catch (e) {}
+                document.querySelectorAll("table.tbl-h").forEach((t2) => { if (t2 !== table) applyColWidths(t2, h._w); });
+              }
+            };
+            h.addEventListener("pointermove", move);
+            h.addEventListener("pointerup", up);
+          });
+        });
+      });
+    }
+
     function renderAll() {
       const plan = getActivePlan();
       renderKPIs(plan);
@@ -5206,6 +5254,7 @@ function doPost(e) {
       const dv = document.getElementById("dashOverview");
       if (dv) dv.innerHTML = renderDashOverview(plan);
       renderApprovals(plan);
+      enableColumnResize();
       lucide.createIcons();
       prefetchSupplyForView();
     }
